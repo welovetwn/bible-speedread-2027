@@ -408,6 +408,12 @@ GitHub Actions CI 至少執行：
 
 ## P2-1. 管理專區分析欄位擴充
 
+### 部分完成（2026-12-22）
+
+已完成「以小組為單位」的統計分析：`adminOverview` 附加 `groupStats`，前端提供小組搜尋、排序、CSV、月度明細、成員明細、近 30 天趨勢與分享率。統計尊重分享開關，未分享者只計入人數。
+
+尚未完成的是本項目其餘個人欄位：`totalNotCompleted`、`monthlyNotCompleted`、`lastPlanDate`、`lastStatus`、`planIds`、`lastReportedAt` 與 leader scoped role。
+
 ### 問題
 
 目前 adminOverview 主要以 completed count 為主，無法精確分辨：

@@ -1042,11 +1042,13 @@ const Views = {
     const users = (data.users || []).slice();
     const dailyAll = (data.daily || []).slice();
     const groups = (data.groups || []).slice();
+    const groupStats = Array.isArray(data.groupStats) ? data.groupStats.slice() : null;
     const now = Date.now();
     const WEEK = 7 * 86400000;
     const maxTotal = Math.max(1, ...users.map(u => u.totalCompleted || 0));
     const currentMonth = Data.todayStr().substring(0, 7);
     const ctl = { q: '', sort: 'total', inactiveOnly: false };
+    const groupCtl = { q: '', sort: 'month' };
 
     function inactiveUser(u) {
       return (u.totalCompleted || 0) === 0 || !u.lastActive || (now - u.lastActive) > WEEK;
@@ -1108,6 +1110,86 @@ const Views = {
       return '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n');
     }
 
+
+    function groupMonthCount(g, monthKey) {
+      return (g.monthlyCompleted && g.monthlyCompleted[monthKey]) || 0;
+    }
+    function groupMonthEntries(g) {
+      return Object.entries(g.monthlyCompleted || {}).sort((a, b) => b[0].localeCompare(a[0]));
+    }
+    function avgPerSharing(g, monthKey) {
+      const sharing = g.sharingMembers || 0;
+      if (!sharing) return '0';
+      return (Math.round(groupMonthCount(g, monthKey) / sharing * 10) / 10).toString();
+    }
+    function dateKeyOffset(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function groupWeekCompletions(g) {
+      const start = dateKeyOffset(6), end = dateKeyOffset(0);
+      return (g.daily || []).reduce((sum, d) => sum + (d.date >= start && d.date <= end ? (d.count || 0) : 0), 0);
+    }
+    function sortGroupStats(list) {
+      const arr = list.slice();
+      if (groupCtl.sort === 'name') arr.sort((a, b) => String(a.groupName || '').localeCompare(String(b.groupName || ''), 'zh-Hant'));
+      else if (groupCtl.sort === 'members') arr.sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0));
+      else if (groupCtl.sort === 'total') arr.sort((a, b) => (b.totalCompleted || 0) - (a.totalCompleted || 0));
+      else if (groupCtl.sort === 'week') arr.sort((a, b) => groupWeekCompletions(b) - groupWeekCompletions(a) || (b.totalCompleted || 0) - (a.totalCompleted || 0));
+      else if (groupCtl.sort === 'active') arr.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
+      else if (groupCtl.sort === 'prevMonth') arr.sort((a, b) => (groupMonthCount(b, previousMonth) - groupMonthCount(a, previousMonth)) || ((b.totalCompleted || 0) - (a.totalCompleted || 0)));
+      else arr.sort((a, b) => (groupMonthCount(b, currentMonth) - groupMonthCount(a, currentMonth)) || ((b.totalCompleted || 0) - (a.totalCompleted || 0)));
+      return arr;
+    }
+    function filteredGroupStats() {
+      const q = groupCtl.q.trim().toLowerCase();
+      return sortGroupStats(groupStats || []).filter(g => {
+        if (!q) return true;
+        const names = (g.members || []).map(m => m.displayName || '').join(' ');
+        return [g.groupName || '', g.groupId || '', names].join(' ').toLowerCase().indexOf(q) >= 0;
+      });
+    }
+
+    function groupCsvText(list) {
+      const rows = [['小組 ID', '小組名稱', '成員數', '分享中', '未分享', '累計完成人次', '本月完成人次', '本月分享者平均天數', '上月完成人次', '近 7 天完成人次', '近 7 天活躍成員', '最近活躍']];
+      list.forEach(g => rows.push([
+        g.groupId || '',
+        g.groupName || '',
+        g.memberCount || 0,
+        g.sharingMembers || 0,
+        g.notShared || 0,
+        g.totalCompleted || 0,
+        groupMonthCount(g, currentMonth),
+        avgPerSharing(g, currentMonth),
+        groupMonthCount(g, previousMonth),
+        groupWeekCompletions(g),
+        (g.activeMembers7d || 0) + '/' + (g.sharingMembers || 0),
+        fmtLast(g.lastActive),
+      ]));
+      return '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n');
+    }
+    function groupTrendSvg(g) {
+      if (!g.daily || !g.daily.length) return '<p class="muted" style="font-size:12px;margin:6px 0 0">近 30 天尚無分享完成記錄</p>';
+      const byDate = {};
+      (g.daily || []).forEach(d => { byDate[d.date] = d.count || 0; });
+      const days = [];
+      for (let i = 29; i >= 0; i--) {
+        const key = dateKeyOffset(i);
+        days.push({ date: key, count: byDate[key] || 0 });
+      }
+      const maxCount = Math.max(1, ...days.map(d => d.count));
+      const W = 620, H = 54, bw = W / days.length;
+      let svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 18) + '" role="img" aria-label="' + esc(g.groupName) + '近 30 天每日完成人次長條圖" style="width:100%;height:auto">';
+      days.forEach((d, i) => {
+        const h = d.count / maxCount * H;
+        svg += '<rect x="' + (i * bw + 0.5) + '" y="' + (H - h) + '" width="' + Math.max(1, bw - 1) + '" height="' + h + '" fill="var(--accent)" rx="1"><title>' + esc(d.date) + '：' + d.count + ' 人次完成</title></rect>';
+      });
+      svg += '<text x="0" y="' + (H + 14) + '" font-size="10" fill="var(--muted)">' + esc(days[0].date.slice(5)) + '</text>' +
+        '<text x="' + W + '" y="' + (H + 14) + '" font-size="10" text-anchor="end" fill="var(--muted)">' + esc(days[days.length - 1].date.slice(5)) + '</text></svg>';
+      return svg;
+    }
+
     const inactiveCount = users.filter(inactiveUser).length;
     const activeCount = users.length - inactiveCount;
     const totalCompletions = users.reduce((sum, u) => sum + (u.totalCompleted || 0), 0);
@@ -1161,17 +1243,36 @@ const Views = {
         '<p class="muted" style="font-size:12px">每天有多少人標記速讀完成（全員加總，同一人同日計一次）</p></div>';
     }
 
-    // 3. 小組總覽（含人數比例）
+    // 3. 小組統計分析
     const memberTotal = groups.reduce((sum, g) => sum + (g.memberCount || 0), 0);
     const maxMembers = Math.max(1, ...groups.map(g => g.memberCount || 0));
-    html += '<div class="box"><h2>小組總覽（' + groups.length + ' 組・' + memberTotal + ' 位成員）</h2>';
-    if (groups.length === 0) html += '<p class="muted">尚無小組</p>';
-    groups.forEach(g => {
-      const width = Math.max(2, Math.round((g.memberCount || 0) / maxMembers * 100));
-      html += '<div class="admin-group"><div class="admin-group-head"><span>' + esc(g.groupName) + ' <span class="muted">（' + esc(g.groupId) + '）</span></span><strong>' + (g.memberCount || 0) + ' 人</strong></div>' +
-        '<div class="progress"><div style="width:' + width + '%"></div></div></div>';
-    });
-    html += '</div>';
+    if (groupStats) {
+      const sharingTotal = groupStats.reduce((sum, g) => sum + (g.sharingMembers || 0), 0);
+      html += '<div class="box"><div class="admin-list-head"><h2>小組統計分析（' + groupStats.length + ' 組・' + memberTotal + ' 位成員）</h2><span class="muted">分享中 ' + sharingTotal + ' 人</span></div>' +
+        '<div class="admin-toolbar admin-group-toolbar">' +
+        '<input type="search" id="adminGroupSearch" aria-label="搜尋小組或成員" placeholder="搜尋小組或成員">' +
+        '<select id="adminGroupSort" aria-label="小組排序方式">' +
+        '<option value="month">依本月完成（' + esc(currentMonth) + '）</option>' +
+        '<option value="prevMonth">依上月完成（' + esc(previousMonth) + '）</option>' +
+        '<option value="week">依近 7 天完成</option>' +
+        '<option value="total">依累計完成</option>' +
+        '<option value="active">依最近活躍</option>' +
+        '<option value="members">依成員數</option>' +
+        '<option value="name">依小組名稱</option>' +
+        '</select>' +
+        '<button class="btn ghost" id="copyAdminGroupCsv">複製小組 CSV</button>' +
+        '</div><div id="adminGroupStatsList"></div>' +
+        '<p class="muted" style="font-size:12px">統計尊重成員的分享開關：未分享者只計入人數，不納入完成人次或成員明細數字。</p></div>';
+    } else {
+      html += '<div class="box"><h2>小組統計分析</h2><p class="muted">目前後端尚未提供小組統計資料；請部署新版 Apps Script 後重新整理。以下為舊版小組人數總覽。</p>';
+      if (groups.length === 0) html += '<p class="muted">尚無小組</p>';
+      groups.forEach(g => {
+        const width = Math.max(2, Math.round((g.memberCount || 0) / maxMembers * 100));
+        html += '<div class="admin-group"><div class="admin-group-head"><span>' + esc(g.groupName) + ' <span class="muted">（' + esc(g.groupId) + '）</span></span><strong>' + (g.memberCount || 0) + ' 人</strong></div>' +
+          '<div class="progress"><div style="width:' + width + '%"></div></div></div>';
+      });
+      html += '</div>';
+    }
 
     // 4. 密碼重置工具
     html += '<div class="box"><h2>重設使用者密碼</h2>' +
@@ -1219,6 +1320,52 @@ const Views = {
     }
     renderUserList();
 
+    function renderGroupStatsList() {
+      const target = document.getElementById('adminGroupStatsList');
+      if (!target || !groupStats) return;
+      const list = filteredGroupStats();
+      if (groupStats.length === 0) {
+        target.innerHTML = '<p class="muted">尚無小組</p>';
+        return;
+      }
+      if (list.length === 0) {
+        target.innerHTML = '<p class="muted">沒有符合條件的小組</p>';
+        return;
+      }
+      target.innerHTML = list.map(g => {
+        const sharePct = g.memberCount ? Math.round((g.sharingMembers || 0) / g.memberCount * 100) : 0;
+        const entries = groupMonthEntries(g);
+        const members = (g.members || []).slice();
+        return '<div class="admin-group-stat">' +
+          '<div class="admin-user-head">' +
+          '<div class="admin-user-name"><strong>' + esc(g.groupName) + '</strong><span class="muted">' + esc(g.groupId) + '・' + (g.memberCount || 0) + ' 位成員</span></div>' +
+          '<div class="admin-user-stats"><strong>' + (g.totalCompleted || 0) + ' 人次</strong><span class="muted">' + esc(fmtLast(g.lastActive)) + '</span></div>' +
+          '</div>' +
+          '<div class="admin-user-meta"><span>分享中 ' + (g.sharingMembers || 0) + ' 人</span><span>未分享 ' + (g.notShared || 0) + ' 人</span><span>分享率 ' + sharePct + '%</span><span>近 7 天活躍 ' + (g.activeMembers7d || 0) + '/' + (g.sharingMembers || 0) + ' 人</span></div>' +
+          '<div class="progress admin-progress" aria-hidden="true"><div style="width:' + Math.max(sharePct, g.memberCount ? 2 : 0) + '%"></div></div>' +
+          '<div class="admin-group-metrics">' +
+          '<div><span>本月</span><strong>' + groupMonthCount(g, currentMonth) + '</strong><small>人次・分享者均 ' + avgPerSharing(g, currentMonth) + ' 天</small></div>' +
+          '<div><span>上月</span><strong>' + groupMonthCount(g, previousMonth) + '</strong><small>人次</small></div>' +
+          '<div><span>近 7 天</span><strong>' + groupWeekCompletions(g) + '</strong><small>完成人次</small></div>' +
+          '<div><span>累計</span><strong>' + (g.totalCompleted || 0) + '</strong><small>完成人次</small></div>' +
+          '</div>' +
+          groupTrendSvg(g) +
+          (entries.length ? '<details class="admin-monthly"><summary>月度明細（' + entries.length + ' 個月）</summary><div class="month-grid">' +
+            entries.map(([ym, count]) => '<span class="month-chip"><b>' + esc(ym) + '</b> ' + count + ' 人次</span>').join('') +
+            '</div></details>' : '') +
+          '<details class="admin-monthly"><summary>成員明細（' + members.length + ' 人）</summary><div class="admin-member-list">' +
+          members.map(m => {
+            if (!m.sharing) return '<div class="admin-member-row"><span>' + esc(m.displayName) + '</span><span class="muted">未分享進度</span></div>';
+            const memberMonth = ((m.monthlyCompleted || {})[currentMonth]) || 0;
+            const memberPrevMonth = ((m.monthlyCompleted || {})[previousMonth]) || 0;
+            return '<div class="admin-member-row"><span>' + esc(m.displayName) + '</span><span>本月 ' + memberMonth + ' 天・上月 ' + memberPrevMonth + ' 天・累計 ' + (m.totalCompleted || 0) + ' 天・' + esc(fmtLast(m.lastActive)) + '</span></div>';
+          }).join('') +
+          '</div></details>' +
+          '</div>';
+      }).join('');
+    }
+    if (groupStats) renderGroupStatsList();
+
     document.getElementById('adminSearch').addEventListener('input', e => {
       ctl.q = e.target.value;
       renderUserList();
@@ -1242,6 +1389,27 @@ const Views = {
         toast('複製失敗，請確認瀏覽器剪貼簿權限');
       }
     });
+
+    if (groupStats) {
+      document.getElementById('adminGroupSearch').addEventListener('input', e => {
+        groupCtl.q = e.target.value;
+        renderGroupStatsList();
+      });
+      document.getElementById('adminGroupSort').addEventListener('change', e => {
+        groupCtl.sort = e.target.value;
+        renderGroupStatsList();
+      });
+      document.getElementById('copyAdminGroupCsv').addEventListener('click', async () => {
+        const list = filteredGroupStats();
+        if (!list.length) { toast('目前沒有可複製的小組統計'); return; }
+        try {
+          await navigator.clipboard.writeText(groupCsvText(list));
+          toast('已複製 ' + list.length + ' 個小組統計 CSV');
+        } catch (e) {
+          toast('複製失敗，請確認瀏覽器剪貼簿權限');
+        }
+      });
+    }
 
     document.getElementById('toggleResetPw').addEventListener('click', () => {
       const input = document.getElementById('resetNewPw');

@@ -108,3 +108,13 @@
 - 只有所有啟用目的地都成功時才可將 pending records 標記為 synced；部分失敗需保留下次重試與 `partialErrors`。
 - 聚合 API 的巢狀 `group.error` 若為 member/group not found，必須沿用原本自動清除本機小組狀態的處理。
 - 後端新版必須先部署 `/exec`，前端聚合路徑才會生效；未部署時前端會 fallback，功能可用但請求數不會下降。
+
+## 管理專區小組統計（2026-12-22 新增）
+
+- `adminOverview` 除 `users`／`groups`／`daily` 外會回傳 `groupStats`；前端仍只呼叫一次管理 API，不得為小組統計增加额外 round trip。
+- 小組統計尊重分享開關：未分享者只計入 `memberCount`／`notShared`，不得納入完成人次，也不得在成員明細暴露完成天數或最近活躍。
+- 統計只計算目前仍是小組成員的人；退出者殘留的 `SharedProgress` 不得計入目前小組。
+- 同一成員同一 `planDate` 跨 plan 只計一次；同一日期多筆記錄以較新 `updatedAt` 為準，較新的 `NOT_COMPLETED` 不得誤算為完成。
+- 前端小組統計需支援搜尋、排序、CSV、月度明細、成員明細與近 30 天趨勢圖；所有小組名稱、成員姓名與日期插入 HTML 前必須 escape。
+- 若後端尚未部署新版而未回傳 `groupStats`，前端需顯示後端更新提示並保留舊版小組人數總覽，不得直接失效。
+- 修改管理專區後需執行 `%TEMP%` 的 `test-admin-static.cjs`、後端 mock `test-admin-group-stats.cjs` 與瀏覽器驗證。
