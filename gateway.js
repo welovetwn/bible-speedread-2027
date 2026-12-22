@@ -36,22 +36,28 @@ const Gateway = {
     }
     if (!json.ok) {
       const errMsg = String(json.error || '後端錯誤');
-      // 成員資格已不存在（例如在另一台裝置退出了小組）：
-      // 這不是錯誤狀態，而是身份事實——自動清除本機小組狀態，
-      // 之後所有小組操作自然停止，不再反覆跳出錯誤訊息
-      if (/member not found|group not found/i.test(errMsg)) {
-        const id = Store.getIdentity();
-        if (id && id.groupId) {
-          const name = id.groupName || id.groupId;
-          Store.patchIdentity({ groupId: null, groupName: null });
-          if (typeof toast === 'function') toast('您已退出「' + name + '」小組，個人進度仍完整保留');
-          if (typeof location !== 'undefined' && location.hash.indexOf('group') >= 0) location.hash = '#/settings';
-        }
+      if (Gateway.handleMembershipError(errMsg)) {
         throw new Error('已不是小組成員');
       }
       throw new Error(errMsg);
     }
     return json;
+  },
+
+  // 成員資格已不存在（例如在另一台裝置退出了小組）：
+  // 這不是錯誤狀態，而是身份事實——自動清除本機小組狀態，
+  // 之後所有小組操作自然停止，不再反覆跳出錯誤訊息。
+  // syncBundle 的巢狀 group.error 也會重用此處理。
+  handleMembershipError(errMsg) {
+    if (!/member not found|group not found/i.test(String(errMsg || ''))) return false;
+    const id = Store.getIdentity();
+    if (id && id.groupId) {
+      const name = id.groupName || id.groupId;
+      Store.patchIdentity({ groupId: null, groupName: null });
+      if (typeof toast === 'function') toast('您已退出「' + name + '」小組，個人進度仍完整保留');
+      if (typeof location !== 'undefined' && location.hash.indexOf('group') >= 0) location.hash = '#/settings';
+    }
+    return true;
   },
 
   // 對應 Android SheetGateway 的 API 面
@@ -61,8 +67,8 @@ const Gateway = {
   joinGroup(groupId, userKey, displayName) {
     return Gateway.call('joinGroup', { groupId, userKey, displayName });
   },
-  setPassword(userKey, displayName, password) {
-    return Gateway.call('setPassword', { userKey, displayName, password });
+  setPassword(userKey, displayName, password, oldPassword) {
+    return Gateway.call('setPassword', { userKey, displayName, password, oldPassword });
   },
   claimIdentity(displayName, password) {
     return Gateway.call('claimIdentity', { displayName, password });
@@ -88,6 +94,12 @@ const Gateway = {
   },
   groupProgress(groupId, userKey, planId) {
     return Gateway.call('groupProgress', { groupId, userKey, planId });
+  },
+  groupDashboard(groupId, userKey, planId, planDate) {
+    return Gateway.call('groupDashboard', { groupId, userKey, planId, planDate });
+  },
+  syncBundle(payload) {
+    return Gateway.call('syncBundle', payload);
   },
   postMessage(groupId, userKey, displayName, body) {
     return Gateway.call('postMessage', { groupId, userKey, displayName, body });

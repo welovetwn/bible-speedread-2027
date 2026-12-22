@@ -195,7 +195,9 @@ const AudioPlayer = {
     } else {
       st.textContent = el.paused ? '已暫停' : '';
     }
-    document.getElementById('playerPause').textContent = el.paused ? '▶' : '⏸';
+    const pauseBtn = document.getElementById('playerPause');
+    pauseBtn.textContent = el.paused ? '▶' : '⏸';
+    pauseBtn.setAttribute('aria-label', el.paused ? '繼續播放' : '暫停');
     AudioPlayer.notify();
   },
 };

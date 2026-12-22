@@ -56,6 +56,15 @@ function statusText(s) {
   return s === 'done' ? '已完成' : s === 'not_completed' ? '尚未完成' : '尚未回報';
 }
 
+const BIBLE_FONT_SIZES = [19, 22, 25, 28];
+function bibleFontSize() {
+  const size = Number(Store.getSettings().bibleFontSize);
+  return BIBLE_FONT_SIZES.includes(size) ? size : 19;
+}
+function applyBibleFontSize() {
+  document.documentElement.style.setProperty('--fs', bibleFontSize() + 'px');
+}
+
 // 回報／清除（補打卡共用）
 function reportDay(planId, planDate, status) {
   const cur = Store.getProgress(planId)[planDate];
@@ -83,14 +92,14 @@ async function renderChaptersInto(entry, container) {
     const playlistHeader = chapters.length > 1
       ? '<div class="box playlist-controls"><div class="playlist-copy"><strong>有聲聖經連續播放</strong>' +
         '<div class="muted">共 ' + chapters.length + ' 章；從任一章開始會自動接續播完今日範圍。</div></div>' +
-        '<button type="button" class="btn playlist-all">▶ 連續播放全部</button></div>'
+        '<button type="button" class="btn playlist-all" aria-label="從第 1 章開始連續播放全部">▶ 連續播放全部</button></div>'
       : '';
     container.innerHTML = playlistHeader + chapters.map((ch, ci) =>
       '<div class="box" data-chapter-idx="' + ci + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap">' +
       '<h2 style="color:var(--fg);font-size:17px;margin:0">' +
       esc(ch.ref.bookName) + ' 第' + ch.ref.chapter + '章</h2>' +
       '<span style="display:flex;gap:6px;align-items:center;flex-shrink:0">' +
-      '<button type="button" class="btn ghost play-btn" data-ci="' + ci + '" data-key="' + ch.ref.bookCode + '-' + ch.ref.chapter + '" title="從本章開始連續播放" style="padding:5px 10px;font-size:14px">▶ 播放</button>' +
+      '<button type="button" class="btn ghost play-btn" data-ci="' + ci + '" data-key="' + ch.ref.bookCode + '-' + ch.ref.chapter + '" title="從本章開始連續播放" aria-label="從' + esc(ch.ref.bookName) + '第' + ch.ref.chapter + '章開始連續播放" style="padding:8px 10px;font-size:15px;min-height:40px">▶ 播放</button>' +
       '</span></div>' +
       '<ul class="verses">' + ch.verses.map((v, vi) =>
         '<li class="verse" data-vi="' + vi + '"><span class="vnum">' + v.verse + '</span><span class="vtext">' + esc(v.text) + '</span></li>'
@@ -342,18 +351,18 @@ const Views = {
 
     let html = '<h1>月曆</h1>';
     html += '<div class="row" style="justify-content:space-between;margin-bottom:10px">' +
-      '<button class="btn ghost" id="calPrev">上一月</button>' +
+      '<button class="btn ghost" id="calPrev" aria-label="上一月">上一月</button>' +
       '<strong style="font-size:18px">' + cy + ' 年 ' + cm + ' 月</strong>' +
-      '<button class="btn ghost" id="calNext">下一月</button></div>';
-    html += '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="calToday">回到今天</button></div>';
+      '<button class="btn ghost" id="calNext" aria-label="下一月">下一月</button></div>';
+    html += '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="calToday" aria-label="回到今天">回到今天</button></div>';
 
-    // 月曆格
-    html += '<div class="cal-grid">' +
+    // 月曆格：日期使用真正 button，原生支援 Tab / Enter / Space；方向鍵可在日期間移動焦點
+    html += '<div class="cal-grid" role="group" aria-label="' + cy + ' 年 ' + cm + ' 月日期選擇">' +
       ['日', '一', '二', '三', '四', '五', '六'].map(w => '<div class="cal-w">' + w + '</div>').join('');
     const first = new Date(cy, cm - 1, 1);
     const offset = first.getDay();
     const daysInMonth = new Date(cy, cm, 0).getDate();
-    for (let i = 0; i < offset; i++) html += '<div class="cal-cell empty"></div>';
+    for (let i = 0; i < offset; i++) html += '<div class="cal-cell empty" aria-hidden="true"></div>';
     const todayStr = Data.todayStr();
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = state.calMonth + '-' + String(d).padStart(2, '0');
@@ -365,10 +374,17 @@ const Views = {
       else if (has) cls.push('st-has');
       if (ds === state.calSelected) cls.push('sel');
       if (ds === todayStr) cls.push('today');
-      html += '<div class="' + cls.join(' ') + '" data-date="' + ds + '">' +
+      const aria = ds + '，' + (has ? scheduleDates[ds].readingText : '無讀經安排') + '，' + statusText(st) +
+        (ds === todayStr ? '，今天' : '') + (ds === state.calSelected ? '，目前選取' : '');
+      const stateIcon = st === 'done' ? '✓' : st === 'not_completed' ? '!' : '';
+      html += '<button type="button" class="' + cls.join(' ') + '" data-date="' + ds + '" aria-label="' + esc(aria) + '"' +
+        (ds === todayStr ? ' aria-current="date"' : '') +
+        '>' +
         '<span class="cal-d">' + d + '</span>' +
-        (has ? '<span class="cal-s">' + (st === 'done' ? '完成' : st === 'not_completed' ? '未完' : '讀經') + '</span>' : '') +
-        '</div>';
+        (has ? '<span class="cal-s">' +
+          (stateIcon ? '<span class="cal-icon" aria-hidden="true">' + stateIcon + '</span> ' : '') +
+          (st === 'done' ? '完成' : st === 'not_completed' ? '未完' : '讀經') + '</span>' : '') +
+        '</button>';
     }
     html += '</div>';
 
@@ -389,7 +405,12 @@ const Views = {
         '<button class="btn ghost" id="calOpenToday">在聖經頁開啟</button></div>';
     }
     html += '</div>';
-    html += '<p class="muted" style="font-size:13px">圖例：綠＝已完成、紅＝明確回報未完成</p>';
+    html += '<div class="status-legend" aria-label="月曆狀態圖例">' +
+      '<span class="legend-chip legend-done"><span aria-hidden="true">✓</span> 已完成</span>' +
+      '<span class="legend-chip legend-notdone"><span aria-hidden="true">!</span> 明確回報未完成</span>' +
+      '<span class="legend-chip legend-has"><span aria-hidden="true">讀</span> 有安排，尚未回報</span>' +
+      '</div>' +
+      '<p class="muted" style="font-size:13px">鍵盤操作：方向鍵移動日期，Enter 或空白鍵選取；PageUp / PageDown 切換月份。</p>';
 
     view.innerHTML = html;
 
@@ -409,9 +430,34 @@ const Views = {
       if (todayCell) todayCell.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     view.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
-      cell.addEventListener('click', () => {
-        state.calSelected = cell.dataset.date;
-        Views.calendar();
+      const date = cell.dataset.date;
+      async function selectDate() {
+        state.calSelected = date;
+        await Views.calendar();
+        const selected = view.querySelector('.cal-cell[data-date="' + date + '"]');
+        if (selected) selected.focus();
+      }
+      cell.addEventListener('click', selectDate);
+      cell.addEventListener('keydown', e => {
+        const deltas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+        if (deltas[e.key]) {
+          e.preventDefault();
+          const target = view.querySelector('.cal-cell[data-date="' + addDays(date, deltas[e.key]) + '"]');
+          if (target) target.focus();
+          return;
+        }
+        if (e.key === 'Home' || e.key === 'End') {
+          e.preventDefault();
+          const cells = [...view.querySelectorAll('.cal-cell[data-date]')];
+          const target = e.key === 'Home' ? cells[0] : cells[cells.length - 1];
+          if (target) target.focus();
+          return;
+        }
+        if (e.key === 'PageUp' || e.key === 'PageDown') {
+          e.preventDefault();
+          const nav = document.getElementById(e.key === 'PageUp' ? 'calPrev' : 'calNext');
+          if (nav) nav.click();
+        }
       });
     });
     const crd = document.getElementById('calReportDone');
@@ -527,13 +573,13 @@ const Views = {
     if (!inGroup) {
       // 建立／加入小組
       html += '<div class="box"><h2>顯示名稱</h2>' +
-        '<input type="text" id="displayNameInput" style="width:100%" placeholder="小組成員看到的名字" value="' + esc((id && id.displayName) || '') + '">' +
+        '<input type="text" id="displayNameInput" aria-label="顯示名稱" style="width:100%" placeholder="小組成員看到的名字" value="' + esc((id && id.displayName) || '') + '">' +
         '<p class="muted" style="font-size:13px">重新安裝或換裝置時，用相同且唯一的顯示名稱重新加入，可還原雲端進度</p></div>' +
         '<div class="box"><h2>加入小組</h2>' +
-        '<input type="text" id="inviteInput" style="width:100%" placeholder="邀請碼（8 碼，請向區長索取）" maxlength="8">' +
+        '<input type="text" id="inviteInput" aria-label="邀請碼" style="width:100%" placeholder="邀請碼（8 碼，請向區長索取）" maxlength="8">' +
         '<div id="pwClaimBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--accent,#7a3b1e);border-radius:8px">' +
         '<p style="margin:0 0 6px;font-size:14px"><strong>此顯示名稱已設定登入密碼</strong><br><span class="muted" style="font-size:13px">若您在其他裝置使用過同一身份，請輸入當初設定的登入密碼，即可還原雲端進度並在多裝置共用</span></p>' +
-        '<input type="password" id="claimPwInput" style="width:100%" placeholder="登入密碼（至少 4 個字）">' +
+        '<input type="password" id="claimPwInput" aria-label="登入密碼" style="width:100%" placeholder="登入密碼（至少 6 個字）">' +
         '</div>' +
         '<div class="row" style="margin-top:8px"><button class="btn" id="joinGroupBtn">加入小組</button></div>' +
         '<p class="muted" style="font-size:13px">小組由區長事先建立，請向區長索取邀請碼</p>' +
@@ -604,15 +650,22 @@ const Views = {
       if (!container) return;
       if (manual) container.innerHTML = '<div class="box muted">同步中…（Apps Script 冷啟動可能需 10–20 秒）</div>';
       try {
-        const syncResult = await Sync.syncNow();
+        const plan = await Data.loadPlan(settings.planId || 'annual_2027');
+        const syncResult = await Sync.syncNow({
+          dashboard: { planId: plan.planId, planDate: state.groupDate },
+        });
         if (statusEl && !syncResult.skipped) {
           statusEl.textContent = '已同步：上傳 ' + (syncResult.uploaded || 0) + ' 筆、還原 ' + (syncResult.merged || 0) + ' 筆（' + new Date().toLocaleTimeString() + '）';
         }
-        const plan = await Data.loadPlan(settings.planId || 'annual_2027');
-        const [gp, gs] = await Promise.all([
-          Gateway.groupProgress(id.groupId, userKey, plan.planId),
-          Gateway.groupStats(id.groupId, userKey, plan.planId, state.groupDate),
-        ]);
+        let gp, gs;
+        if (syncResult.dashboard && syncResult.dashboard.progress && syncResult.dashboard.stats) {
+          gp = syncResult.dashboard.progress;
+          gs = syncResult.dashboard.stats;
+        } else {
+          const dashboard = await Sync.fetchGroupDashboard(id.groupId, userKey, plan.planId, state.groupDate);
+          gp = dashboard.progress;
+          gs = dashboard.stats;
+        }
         if (!document.getElementById('groupData')) return;
         container.innerHTML = renderGroupData(gp, gs, plan);
         bindGroupDataEvents(plan);
@@ -686,12 +739,10 @@ const Views = {
 
     async function refreshDayStatus(plan) {
       try {
-        const gs = await Gateway.groupStats(id.groupId, userKey, plan.planId, state.groupDate);
-        // 只更新每日狀態卡：重新渲染整塊最簡單
-        const gp = await Gateway.groupProgress(id.groupId, userKey, plan.planId);
+        const dashboard = await Sync.fetchGroupDashboard(id.groupId, userKey, plan.planId, state.groupDate);
         const container = document.getElementById('groupData');
         if (container) {
-          container.innerHTML = renderGroupData(gp, gs, plan);
+          container.innerHTML = renderGroupData(dashboard.progress, dashboard.stats, plan);
           bindGroupDataEvents(plan);
         }
       } catch (e) {
@@ -724,15 +775,15 @@ const Views = {
       '<div id="msgList"><div class="box muted">載入中…</div></div>' +
       '<div class="box msg-composer">' +
       '<div class="msg-toolbar" id="msgToolbar" role="toolbar" aria-label="留言格式工具">' +
-      '<button type="button" data-md="bold" title="粗體"><strong>B</strong></button>' +
-      '<button type="button" data-md="italic" title="斜體"><em>I</em></button>' +
-      '<button type="button" data-md="strike" title="刪除線"><s>S</s></button>' +
-      '<button type="button" data-md="code" title="行內程式碼">&lt;/&gt;</button>' +
-      '<button type="button" data-md="link" title="連結">連結</button>' +
-      '<button type="button" data-md="list" title="項目清單">清單</button>' +
-      '<button type="button" data-md="quote" title="引用">引用</button>' +
+      '<button type="button" data-md="bold" title="粗體" aria-label="粗體"><strong>B</strong></button>' +
+      '<button type="button" data-md="italic" title="斜體" aria-label="斜體"><em>I</em></button>' +
+      '<button type="button" data-md="strike" title="刪除線" aria-label="刪除線"><s>S</s></button>' +
+      '<button type="button" data-md="code" title="行內程式碼" aria-label="行內程式碼">&lt;/&gt;</button>' +
+      '<button type="button" data-md="link" title="連結" aria-label="連結">連結</button>' +
+      '<button type="button" data-md="list" title="項目清單" aria-label="項目清單">清單</button>' +
+      '<button type="button" data-md="quote" title="引用" aria-label="引用">引用</button>' +
       '</div>' +
-      '<textarea id="msgInput" class="msg-input" rows="4" placeholder="寫給小組的訊息，支援 Markdown 格式"></textarea>' +
+      '<textarea id="msgInput" class="msg-input" rows="4" aria-label="寫給小組的訊息" placeholder="寫給小組的訊息，支援 Markdown 格式"></textarea>' +
       '<div id="msgPreview" class="msg-preview msg-body" hidden></div>' +
       '<div class="row" style="justify-content:space-between;margin-top:8px">' +
       '<span class="seg msg-mode"><button type="button" id="msgEditMode" class="on">編輯</button><button type="button" id="msgPreviewMode">預覽</button></span>' +
@@ -898,8 +949,8 @@ const Views = {
         '<button class="btn ghost" id="backBtn">返回</button></div></div>';
     } else {
       html += '<div class="box"><h2>登入帳號</h2>' +
-        '<div class="row"><input type="text" id="loginName" placeholder="顯示名稱" value="' + esc(id.displayName || '') + '" style="flex:1"></div>' +
-        '<div class="row" style="margin-top:8px"><input id="loginPw" type="password" placeholder="密碼" style="flex:1"></div>' +
+        '<div class="row"><input type="text" id="loginName" aria-label="顯示名稱" placeholder="顯示名稱" value="' + esc(id.displayName || '') + '" style="flex:1"></div>' +
+        '<div class="row" style="margin-top:8px"><input id="loginPw" type="password" aria-label="密碼" placeholder="密碼" style="flex:1"></div>' +
         '<div class="row" style="margin-top:10px"><button class="btn" id="loginSubmit">登入</button></div>' +
         '<div id="loginMsg" class="muted" style="font-size:13px;margin-top:8px"></div>' +
         '<div id="registerBox" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--accent,#2e7d32);border-radius:8px">' +
@@ -971,7 +1022,7 @@ const Views = {
 
   // ---------- 管理者專區 ----------
   async admin() {
-    ++renderSeq;
+    const seq = ++renderSeq;
     const id = Store.getIdentity() || {};
     if (!id.isAdmin) {
       view.innerHTML = '<h1>管理專區</h1><div class="box muted">此頁面僅限管理者帳號。請先以管理者身份登入。</div>';
@@ -982,38 +1033,124 @@ const Views = {
     try {
       data = await Gateway.adminOverview(id.userKey);
     } catch (e) {
+      if (seq !== renderSeq) return;
       view.innerHTML = '<h1>管理專區</h1><div class="box"><p class="err">' + esc(e.message) + '</p></div>';
       return;
     }
-    const users = (data.users || []).slice().sort((a, b) => b.totalCompleted - a.totalCompleted);
-    const maxTotal = Math.max(1, ...users.map(u => u.totalCompleted));
+    if (seq !== renderSeq) return;
+
+    const users = (data.users || []).slice();
+    const dailyAll = (data.daily || []).slice();
+    const groups = (data.groups || []).slice();
     const now = Date.now();
     const WEEK = 7 * 86400000;
+    const maxTotal = Math.max(1, ...users.map(u => u.totalCompleted || 0));
+    const currentMonth = Data.todayStr().substring(0, 7);
+    const ctl = { q: '', sort: 'total', inactiveOnly: false };
 
-    // 1. 全員進度橫條圖
-    let html = '<h1>管理專區</h1><div class="box"><h2>全員進度（共 ' + users.length + ' 位註冊）</h2>';
-    if (users.length === 0) html += '<p class="muted">尚無註冊使用者</p>';
-    users.forEach(u => {
-      const pct = Math.round(u.totalCompleted / maxTotal * 100);
-      const inactive = u.totalCompleted === 0 || (now - u.lastActive) > WEEK;
-      const lastText = u.lastActive ? Math.floor((now - u.lastActive) / 86400000) + ' 天前' : '從無記錄';
-      html += '<div style="margin:10px 0">' +
-        '<div style="display:flex;justify-content:space-between;font-size:14px;align-items:baseline">' +
-        '<strong>' + esc(u.displayName) + '</strong>' +
-        '<span class="muted" style="font-size:12px">共 ' + u.totalCompleted + ' 天' +
-        (u.groups.length ? '・' + esc(u.groups.join('、')) : '') +
-        '・<span style="' + (inactive ? 'color:#c62828;font-weight:700' : '') + '">' + lastText + (inactive ? ' ⚠' : '') + '</span></span></div>' +
-        '<div style="background:var(--chip);border-radius:4px;height:14px;margin-top:3px">' +
-        '<div style="background:' + (inactive ? '#c62828' : 'var(--accent)') + ';height:100%;border-radius:4px;width:' + Math.max(pct, u.totalCompleted ? 2 : 0) + '%"></div></div></div>';
-    });
-    html += '<p class="muted" style="font-size:12px">⚠ 紅色：超過 7 天無新進度（或從無記錄）——可能需要關心</p></div>';
+    function inactiveUser(u) {
+      return (u.totalCompleted || 0) === 0 || !u.lastActive || (now - u.lastActive) > WEEK;
+    }
+    function prevMonthKey(monthKey) {
+      let y = Number(monthKey.substring(0, 4));
+      let m = Number(monthKey.substring(5, 7)) - 1;
+      if (m === 0) { y--; m = 12; }
+      return y + '-' + String(m).padStart(2, '0');
+    }
+    function monthCount(u, monthKey) {
+      return (u.monthlyCompleted && u.monthlyCompleted[monthKey]) || 0;
+    }
+    function monthEntries(u) {
+      return Object.entries(u.monthlyCompleted || {}).sort((a, b) => b[0].localeCompare(a[0]));
+    }
+    function fmtLast(ts) {
+      if (!ts) return '從無記錄';
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return '時間不明';
+      const days = Math.floor((now - ts) / 86400000);
+      const rel = days <= 0 ? '今天' : days === 1 ? '昨天' : days + ' 天前';
+      return rel + '・' + d.toLocaleDateString('zh-TW');
+    }
+    function sortUsers(list) {
+      const arr = list.slice();
+      const previousMonth = prevMonthKey(currentMonth);
+      if (ctl.sort === 'name') arr.sort((a, b) => String(a.displayName || '').localeCompare(String(b.displayName || ''), 'zh-Hant'));
+      else if (ctl.sort === 'recent') arr.sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
+      else if (ctl.sort === 'month') arr.sort((a, b) => (monthCount(b, currentMonth) - monthCount(a, currentMonth)) || ((b.totalCompleted || 0) - (a.totalCompleted || 0)));
+      else if (ctl.sort === 'prevMonth') arr.sort((a, b) => (monthCount(b, previousMonth) - monthCount(a, previousMonth)) || ((b.totalCompleted || 0) - (a.totalCompleted || 0)));
+      else arr.sort((a, b) => (b.totalCompleted || 0) - (a.totalCompleted || 0));
+      return arr;
+    }
+    function filteredUsers() {
+      const q = ctl.q.trim().toLowerCase();
+      return sortUsers(users).filter(u => {
+        if (ctl.inactiveOnly && !inactiveUser(u)) return false;
+        if (!q) return true;
+        const hay = [u.displayName || ''].concat(u.groups || []).join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
+    function csvCell(v) {
+      const s = String(v == null ? '' : v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    function csvText(list) {
+      const rows = [['顯示名稱', '總完成天數', '本月完成', '上月完成', '最近活躍', '小組']];
+      const previousMonth = prevMonthKey(currentMonth);
+      list.forEach(u => rows.push([
+        u.displayName || '',
+        u.totalCompleted || 0,
+        monthCount(u, currentMonth),
+        monthCount(u, previousMonth),
+        fmtLast(u.lastActive),
+        (u.groups || []).join('、'),
+      ]));
+      return '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n');
+    }
+
+    const inactiveCount = users.filter(inactiveUser).length;
+    const activeCount = users.length - inactiveCount;
+    const totalCompletions = users.reduce((sum, u) => sum + (u.totalCompleted || 0), 0);
+    const today = Data.todayStr();
+    const todayCount = ((dailyAll.find(d => d.date === today) || {}).count) || 0;
+    const weekCompletions = dailyAll.slice(-7).reduce((sum, d) => sum + (d.count || 0), 0);
+    const previousMonth = prevMonthKey(currentMonth);
+
+    function card(label, value, note) {
+      return '<div class="admin-card"><span>' + label + '</span><strong>' + value + '</strong><small>' + note + '</small></div>';
+    }
+
+    // 1. 摘要卡片＋可搜尋/排序/篩選的全員進度
+    let html = '<h1>管理專區</h1>' +
+      '<div class="admin-summary">' +
+      card('註冊使用者', users.length, activeCount + ' 位近 7 天活躍') +
+      card('今日完成', todayCount + ' 人', today) +
+      card('近 7 天完成', weekCompletions + ' 人次', '同一人每日最多計一次') +
+      card('累計完成', totalCompletions + ' 天', '全員完成天數加總') +
+      card('需要關心', inactiveCount + ' 人', '超過 7 天無新進度或無記錄') +
+      '</div>' +
+      '<div class="box"><div class="admin-list-head"><h2>全員進度</h2><span class="muted">資料更新：' + esc(new Date().toLocaleString('zh-TW')) + '</span></div>' +
+      '<div class="admin-toolbar">' +
+      '<input type="search" id="adminSearch" aria-label="搜尋姓名或小組" placeholder="搜尋姓名或小組">' +
+      '<select id="adminSort" aria-label="排序方式">' +
+      '<option value="total">依累計完成</option>' +
+      '<option value="month">依本月完成（' + esc(currentMonth) + '）</option>' +
+      '<option value="prevMonth">依上月完成（' + esc(previousMonth) + '）</option>' +
+      '<option value="recent">依最近活躍</option>' +
+      '<option value="name">依姓名</option>' +
+      '</select>' +
+      '<label class="admin-check"><input type="checkbox" id="adminInactiveOnly"> 只看需關心</label>' +
+      '<button class="btn ghost" id="copyAdminCsv">複製名單 CSV</button>' +
+      '<button class="btn ghost" id="adminRefresh">重新整理</button>' +
+      '</div><div id="adminUserList"></div>' +
+      '<p class="muted" style="font-size:12px">⚠ 紅色：超過 7 天無新進度（或從無記錄）——可能需要關心；橫條長度以全員最高累計天數為 100%。</p></div>';
 
     // 2. 近 30 天每日完成人數 SVG 長條圖
-    const daily = (data.daily || []).slice(-30);
+    const daily = dailyAll.slice(-30);
     if (daily.length > 0) {
       const maxCount = Math.max(1, ...daily.map(d => d.count));
       const W = 700, H = 120, bw = W / daily.length;
-      let svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" style="width:100%;height:auto">';
+      let svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="近 30 天每日完成人數長條圖" style="width:100%;height:auto">';
       daily.forEach((d, i) => {
         const h = d.count / maxCount * H;
         svg += '<rect x="' + (i * bw + 1) + '" y="' + (H - h) + '" width="' + (bw - 2) + '" height="' + h + '" fill="var(--accent)" rx="2"><title>' + d.date + '：' + d.count + ' 人完成</title></rect>';
@@ -1024,37 +1161,128 @@ const Views = {
         '<p class="muted" style="font-size:12px">每天有多少人標記速讀完成（全員加總，同一人同日計一次）</p></div>';
     }
 
-    // 3. 小組總覽
-    html += '<div class="box"><h2>小組總覽</h2>';
-    if (!data.groups || data.groups.length === 0) html += '<p class="muted">尚無小組</p>';
-    (data.groups || []).forEach(g => {
-      html += '<div class="row" style="justify-content:space-between"><span>' + esc(g.groupName) + ' <span class="muted">（' + esc(g.groupId) + '）</span></span><strong>' + g.memberCount + ' 人</strong></div>';
+    // 3. 小組總覽（含人數比例）
+    const memberTotal = groups.reduce((sum, g) => sum + (g.memberCount || 0), 0);
+    const maxMembers = Math.max(1, ...groups.map(g => g.memberCount || 0));
+    html += '<div class="box"><h2>小組總覽（' + groups.length + ' 組・' + memberTotal + ' 位成員）</h2>';
+    if (groups.length === 0) html += '<p class="muted">尚無小組</p>';
+    groups.forEach(g => {
+      const width = Math.max(2, Math.round((g.memberCount || 0) / maxMembers * 100));
+      html += '<div class="admin-group"><div class="admin-group-head"><span>' + esc(g.groupName) + ' <span class="muted">（' + esc(g.groupId) + '）</span></span><strong>' + (g.memberCount || 0) + ' 人</strong></div>' +
+        '<div class="progress"><div style="width:' + width + '%"></div></div></div>';
     });
     html += '</div>';
 
     // 4. 密碼重置工具
     html += '<div class="box"><h2>重設使用者密碼</h2>' +
-      '<p class="muted" style="font-size:13px">使用者忘記密碼時，在此直接重設（取代試算表手動清除的舊 SOP）。</p>' +
-      '<div class="row"><select id="resetTarget" style="flex:1">' +
-      users.map(u => '<option>' + esc(u.displayName) + '</option>').join('') +
+      '<p class="muted" style="font-size:13px">使用者忘記密碼時，在此直接重設。建議使用系統產生的暫時密碼，轉告本人後提醒登入自行修改。</p>' +
+      '<div class="row"><select id="resetTarget" aria-label="選擇要重設密碼的使用者" style="flex:1">' +
+      sortUsers(users).map(u => '<option value="' + esc(u.displayName) + '">' + esc(u.displayName) + '</option>').join('') +
       '</select></div>' +
-      '<div class="row" style="margin-top:8px"><input type="text" id="resetNewPw" style="flex:1" placeholder="新密碼（至少 6 個字）">' +
+      '<div class="row" style="margin-top:8px"><input type="password" id="resetNewPw" aria-label="新密碼" style="flex:1" autocomplete="new-password" placeholder="新密碼（至少 6 個字）">' +
+      '<button class="btn ghost" id="toggleResetPw">顯示</button>' +
+      '<button class="btn ghost" id="genResetPw">產生並複製</button>' +
       '<button class="btn" id="resetPwBtn">重設</button></div>' +
       '<div id="resetMsg" class="muted" style="font-size:13px;margin-top:6px"></div></div>';
 
     view.innerHTML = html;
 
+    function renderUserList() {
+      const target = document.getElementById('adminUserList');
+      if (!target) return;
+      const list = filteredUsers();
+      if (users.length === 0) {
+        target.innerHTML = '<p class="muted">尚無註冊使用者</p>';
+        return;
+      }
+      if (list.length === 0) {
+        target.innerHTML = '<p class="muted">沒有符合條件的使用者</p>';
+        return;
+      }
+      target.innerHTML = list.map(u => {
+        const total = u.totalCompleted || 0;
+        const pct = Math.round(total / maxTotal * 100);
+        const inactive = inactiveUser(u);
+        const entries = monthEntries(u);
+        return '<div class="admin-user' + (inactive ? ' inactive' : '') + '">' +
+          '<div class="admin-user-head">' +
+          '<div class="admin-user-name"><strong>' + esc(u.displayName) + '</strong><span class="muted">' + esc((u.groups || []).join('、') || '未加入小組') + '</span></div>' +
+          '<div class="admin-user-stats"><strong>' + total + ' 天</strong><span class="' + (inactive ? 'admin-warn' : 'muted') + '">' + esc(fmtLast(u.lastActive)) + (inactive ? ' ⚠' : '') + '</span></div>' +
+          '</div>' +
+          '<div class="progress admin-progress"><div style="width:' + Math.max(pct, total ? 2 : 0) + '%;' + (inactive ? 'background:#c62828' : '') + '"></div></div>' +
+          '<div class="admin-user-meta"><span>本月 ' + monthCount(u, currentMonth) + ' 天</span><span>上月 ' + monthCount(u, previousMonth) + ' 天</span></div>' +
+          (entries.length ? '<details class="admin-monthly"><summary>月度明細（' + entries.length + ' 個月）</summary><div class="month-grid">' +
+            entries.map(([ym, count]) => '<span class="month-chip"><b>' + esc(ym) + '</b> ' + count + ' 天</span>').join('') +
+            '</div></details>' : '') +
+          '</div>';
+      }).join('');
+    }
+    renderUserList();
+
+    document.getElementById('adminSearch').addEventListener('input', e => {
+      ctl.q = e.target.value;
+      renderUserList();
+    });
+    document.getElementById('adminSort').addEventListener('change', e => {
+      ctl.sort = e.target.value;
+      renderUserList();
+    });
+    document.getElementById('adminInactiveOnly').addEventListener('change', e => {
+      ctl.inactiveOnly = e.target.checked;
+      renderUserList();
+    });
+    document.getElementById('adminRefresh').addEventListener('click', () => Views.admin());
+    document.getElementById('copyAdminCsv').addEventListener('click', async () => {
+      const list = filteredUsers();
+      if (!list.length) { toast('目前名單沒有可複製的使用者'); return; }
+      try {
+        await navigator.clipboard.writeText(csvText(list));
+        toast('已複製 ' + list.length + ' 位使用者 CSV');
+      } catch (e) {
+        toast('複製失敗，請確認瀏覽器剪貼簿權限');
+      }
+    });
+
+    document.getElementById('toggleResetPw').addEventListener('click', () => {
+      const input = document.getElementById('resetNewPw');
+      const btn = document.getElementById('toggleResetPw');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.textContent = input.type === 'password' ? '顯示' : '隱藏';
+    });
+    document.getElementById('genResetPw').addEventListener('click', async () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      const input = document.getElementById('resetNewPw');
+      let pw = '';
+      if (window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(12);
+        window.crypto.getRandomValues(buf);
+        for (let i = 0; i < buf.length; i++) pw += chars[buf[i] % chars.length];
+      } else {
+        for (let i = 0; i < 12; i++) pw += chars[Math.floor(Math.random() * chars.length)];
+      }
+      input.value = pw;
+      try {
+        await navigator.clipboard.writeText(pw);
+        toast('暫時密碼已產生並複製');
+      } catch (e) {
+        input.type = 'text';
+        document.getElementById('toggleResetPw').textContent = '隱藏';
+        toast('已產生密碼；剪貼簿不可用，請手動複製');
+      }
+    });
     document.getElementById('resetPwBtn').addEventListener('click', async () => {
       const target = document.getElementById('resetTarget').value;
-      const pw = document.getElementById('resetNewPw').value.trim();
+      const input = document.getElementById('resetNewPw');
+      const pw = input.value.trim();
       const msg = document.getElementById('resetMsg');
+      if (!target) { msg.textContent = '請先選擇使用者'; return; }
       if (pw.length < 6) { msg.textContent = '新密碼至少 6 個字'; return; }
-      if (!confirm('確定把「' + target + '」的密碼重設為「' + pw + '」？請將新密碼轉告本人。')) return;
+      if (!confirm('確定重設「' + target + '」的密碼？請將新密碼轉告本人。')) return;
       msg.textContent = '重設中…';
       try {
         await Gateway.adminResetPassword(id.userKey, target, pw);
         msg.textContent = '已重設「' + target + '」的密碼，請轉告本人並提醒登入後自行修改';
-        document.getElementById('resetNewPw').value = '';
+        input.value = '';
       } catch (e) {
         msg.textContent = '失敗：' + e.message;
       }
@@ -1072,7 +1300,7 @@ const Views = {
     }
 
     let html = '<h1>設定</h1>' +
-      '<div class="seg" id="settingsTabSeg" style="margin-bottom:12px">' +
+      '<div class="seg" id="settingsTabSeg" role="group" aria-label="設定分類" style="margin-bottom:12px">' +
       '<button data-stab="general" class="' + (tab === 'general' ? 'on' : '') + '">一般</button>' +
       '<button data-stab="admin" class="' + (tab === 'admin' ? 'on' : '') + '">管理</button></div>';
 
@@ -1084,12 +1312,17 @@ const Views = {
           : '<div class="row" style="align-items:center;justify-content:space-between"><span class="muted">未登入——記錄僅保存在此裝置</span><button class="btn" id="gotoLogin">登入 / 建立帳號</button></div>') +
         '</div>' +
         '<div class="box"><h2>讀經計劃</h2><div class="row" style="align-items:center"><span id="curPlanName">' + esc(planName || '') + '</span><button class="btn ghost" id="changePlan">更換計劃</button></div></div>' +
-        '<div class="box"><h2>外觀</h2><div class="seg" id="themeSeg">' +
+        '<div class="box"><h2>外觀</h2><div class="seg" id="themeSeg" role="group" aria-label="外觀主題">' +
         ['light:淺色', 'dark:深色', 'purple:紫色', 'green:草綠', 'blue:水藍', ':跟隨系統'].map(x => {
           const [v, label] = x.split(':');
           return '<button data-t="' + v + '" class="' + ((s.theme || '') === v ? 'on' : '') + '">' + label + '</button>';
         }).join('') + '</div></div>' +
-        '<div class="box"><h2>有聲聖經播放速度</h2><div class="seg" id="speedSeg">' +
+        '<div class="box"><h2>經文字級</h2><div class="seg" id="fontSizeSeg" role="group" aria-label="經文字級">' +
+        [[19, '標準'], [22, '大字'], [25, '特大'], [28, '最大']].map(([v, label]) =>
+          '<button type="button" data-fs="' + v + '" class="' + (bibleFontSize() === v ? 'on' : '') + '">' + label + ' ' + v + '</button>'
+        ).join('') + '</div>' +
+        '<p class="muted" style="font-size:13px;margin:8px 0 0">字級會立即套用到經文內文，方便年長使用者閱讀。</p></div>' +
+        '<div class="box"><h2>有聲聖經播放速度</h2><div class="seg" id="speedSeg" role="group" aria-label="有聲聖經播放速度">' +
         [0.75, 1, 1.25, 1.5, 1.75, 2].map(v =>
           '<button data-s="' + v + '" class="' + ((s.playbackSpeed || 1) === v ? 'on' : '') + '">' + v + 'x</button>'
         ).join('') + '</div></div>';
@@ -1105,9 +1338,13 @@ const Views = {
           '<div class="row" style="margin-top:8px"><button class="btn" id="confirmLeaveBtn" style="background:#c62828">確定退出小組</button>' +
           '<button class="btn ghost" id="cancelLeaveBtn">取消</button></div></div></div>';
       }
+      const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
+        new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
         'Web 版 v0.002（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
-        '音訊：遠東福音會官方串流<br><a href="cors-poc.html">CORS POC 測試頁</a></p></div>';
+        '音訊：遠東福音會官方串流' +
+        (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
+        '</p></div>';
     } else {
       if (id && id.isAdmin) {
         html += '<div class="box" style="border:1px solid var(--accent)"><h2>管理專區</h2>' +
@@ -1116,20 +1353,13 @@ const Views = {
       }
       html += '<div class="box"><h2>登入密碼</h2>' +
         '<p class="muted" style="font-size:13px;margin-top:0">同一人在多台裝置使用（手機＋電腦）時，設定一組只有自己知道的密碼。之後在新裝置加入小組時輸入相同顯示名稱＋此密碼，即可自動還原身份與雲端進度。設定後，別人無法再用您的顯示名稱冒名加入。</p>' +
-        ((id && id.hasPairPassword) ? '<div class="row" style="margin-bottom:8px"><input type="password" id="pairPwOld" style="flex:1" placeholder="目前密碼"></div>' : '') +
-        '<div class="row"><input type="password" id="pairPwInput" style="flex:1" placeholder="' + ((id && id.hasPairPassword) ? '新密碼' : '登入密碼') + '（至少 6 個字）">' +
+        ((id && id.hasPairPassword) ? '<div class="row" style="margin-bottom:8px"><input type="password" id="pairPwOld" aria-label="目前密碼" style="flex:1" placeholder="目前密碼"></div>' : '') +
+        '<div class="row"><input type="password" id="pairPwInput" aria-label="' + ((id && id.hasPairPassword) ? '新密碼' : '登入密碼') + '" style="flex:1" placeholder="' + ((id && id.hasPairPassword) ? '新密碼' : '登入密碼') + '（至少 6 個字）">' +
         '<button class="btn" id="setPairPw">' + ((id && id.hasPairPassword) ? '修改密碼' : '設定密碼') + '</button></div>' +
-        ((id && id.hasPairPassword) ? '<p class="muted" style="font-size:13px">已設定登入密碼。請牢記，忘記密碼需請管理員在試算表清除後重設。</p>' : '<p class="muted" style="font-size:13px">尚未設定登入密碼。小組成員可在此設定；非成員請用「設定 → 帳號 → 登入 / 建立帳號」。</p>') +
+        ((id && id.hasPairPassword) ? '<p class="muted" style="font-size:13px">已設定登入密碼。請牢記；忘記密碼可請管理員在管理專區重設。</p>' : '<p class="muted" style="font-size:13px">尚未設定登入密碼。小組成員可在此設定；非成員請用「設定 → 帳號 → 登入 / 建立帳號」。</p>') +
         '</div>' +
-        '<div class="box"><h2>裝置配對（手動）</h2>' +
-        '<p class="muted" style="font-size:13px;margin-top:0">登入帳號的替代方案：手動讓兩台裝置使用<strong>同一組配對碼</strong>。適合無法設定密碼時使用。</p>' +
-        '<div class="row"><input type="text" id="myUserKey" readonly style="flex:1;font-size:12px" value="' + esc(Store.ensureUserKey()) + '">' +
-        '<button class="btn ghost" id="copyUserKey">複製</button></div>' +
-        '<p class="muted" style="font-size:13px">在第二台裝置貼上第一台裝置的配對碼，<strong>然後再加入小組</strong>：</p>' +
-        '<div class="row"><input type="text" id="pairKeyInput" style="flex:1;font-size:12px" placeholder="貼上另一台裝置的配對碼">' +
-        '<button class="btn" id="applyPairKey">套用</button></div></div>' +
         '<div class="box"><h2>後端 Endpoint</h2>' +
-        '<input type="url" id="endpointInput" style="width:100%" placeholder="留空使用預設" value="' + esc(s.endpoint || '') + '">' +
+        '<input type="url" id="endpointInput" aria-label="後端 Endpoint" style="width:100%" placeholder="留空使用預設" value="' + esc(s.endpoint || '') + '">' +
         '<div class="row" style="margin-top:8px"><button class="btn" id="saveEndpoint">儲存</button></div>' +
         '<p class="muted" style="font-size:13px">其他教會可自訂 Apps Script endpoint 獨立部署</p></div>';
     }
@@ -1157,6 +1387,17 @@ const Views = {
       if (t === undefined) return;
       Store.setSettings({ theme: t || null });
       applyTheme();
+      Views.settings();
+    });
+    const fontSizeSeg = document.getElementById('fontSizeSeg');
+    if (fontSizeSeg) fontSizeSeg.addEventListener('click', e => {
+      const v = e.target.dataset && e.target.dataset.fs;
+      if (!v) return;
+      const size = parseInt(v, 10);
+      if (!BIBLE_FONT_SIZES.includes(size)) return;
+      Store.setSettings({ bibleFontSize: size });
+      applyBibleFontSize();
+      toast('經文字級已調整');
       Views.settings();
     });
     const speedSeg = document.getElementById('speedSeg');
@@ -1215,39 +1456,6 @@ const Views = {
         toast('設定失敗：' + e.message);
       } finally {
         btn.disabled = false;
-      }
-    });
-    const copyUserKey = document.getElementById('copyUserKey');
-    if (copyUserKey) copyUserKey.addEventListener('click', async () => {
-      const key = document.getElementById('myUserKey').value;
-      try {
-        await navigator.clipboard.writeText(key);
-        toast('配對碼已複製');
-      } catch (e) {
-        document.getElementById('myUserKey').select();
-        toast('請手動複製（已選取）');
-      }
-    });
-    const applyPairKey = document.getElementById('applyPairKey');
-    if (applyPairKey) applyPairKey.addEventListener('click', async () => {
-      const v = document.getElementById('pairKeyInput').value.trim();
-      if (!v) { toast('請貼上配對碼'); return; }
-      if (v === Store.getIdentity().userKey) { toast('與目前配對碼相同'); return; }
-      if (!confirm('套用後本裝置將與另一台裝置視為同一人，本機進度會與雲端合併。確定套用？')) return;
-      Store.patchIdentity({ userKey: v, keyAdopted: true });
-      document.getElementById('myUserKey').value = v;
-      document.getElementById('pairKeyInput').value = '';
-      // 已加入小組時立即雙向同步，把雲端進度還原回本機
-      if (Store.getIdentity().groupId) {
-        toast('已套用，同步中…');
-        try {
-          const r = await Sync.syncNow();
-          toast('配對完成：還原 ' + (r.merged || 0) + ' 筆、上傳 ' + (r.uploaded || 0) + ' 筆');
-        } catch (e) {
-          toast('已套用，但同步失敗（稍後會自動重試）：' + e.message);
-        }
-      } else {
-        toast('已套用配對碼，請再加入小組');
       }
     });
   },
@@ -1325,6 +1533,7 @@ document.getElementById('installBtn').addEventListener('click', async () => {
 
 // ---------- 啟動 ----------
 applyTheme();
+applyBibleFontSize();
 window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

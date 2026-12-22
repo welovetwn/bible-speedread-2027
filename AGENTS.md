@@ -55,7 +55,7 @@
 - `setPassword`：須為至少一小組成員；密碼 4–100 字，SHA-256+salt 雜湊儲存，不明文
 - `claimIdentity`：displayName+密碼驗證通過回傳原始 userKey（多裝置還原用）
 - `joinGroup` 回 `requirePassword:true` 表示該 displayName 已設密碼且 userKey 不符，前端須導向密碼輸入流程
-- 設計重點：一旦設定密碼，displayName 自動搬移（relink）對該身份失效——密碼是唯一接管凭证
+- 設計重點：一旦設定密碼，displayName 自動搬移（relink）對該身份失效——密碼是唯一接管憑證
 - 未設密碼的舊用戶沿用 legacy relink（遷移期行為）
 - 忘記密碼無自助重置：管理員在試算表刪除該列 passwordHash/salt 後由用戶重設
 - 部署注意：更新 Code.gs 後須在 Apps Script 編輯器手動執行一次 `setupSheets()` 建立 RegisteredUsers sheet
@@ -80,3 +80,31 @@
 ## 測試
 - 後端矩陣：node tools/test-join-leave-matrix.cjs（25 項）
 - 前端三分支已於瀏覽器驗證
+
+## CORS POC 開發限制（2026-12-22 新增）
+
+- 設定頁只在 `localhost`、`127.0.0.1` 或 URL 帶 `?dev=1` 時顯示 `cors-poc.html` 連結；正式 GitHub Pages 不輸出此入口。
+- 直接開啟 `cors-poc.html` 時，非開發環境只顯示停用提示，並隱藏 endpoint 與測試按鈕；這是防誤用設計，不是真正的存取控制。
+- POC payload 必須跟隨目前後端 API：`setShare` 使用 `shareReadingProgress`；`syncProgress` 使用 `records`，狀態為 `COMPLETED`/`NOT_COMPLETED`；`groupInfo` 需帶 `userKey`。
+- 完整讀寫 POC 會在正式試算表建立測試小組，且 `Groups` 表會殘留測試列；未經使用者明確同意不得執行。
+
+## Accessibility 與年長使用者體驗（2026-12-22 新增）
+
+- 經文字級設定值為 `bibleFontSize`，允許 19 / 22 / 25 / 28 px，預設 19；啟動時以 `applyBibleFontSize()` 套用 `--fs`，節數字大小需跟隨 `--fs` 比例縮放。
+- 月曆日期必須使用真正的 `<button type="button">`，不得改回 `div`；每個日期需提供含日期、讀經內容、狀態與選取狀態的 `aria-label`，今天需有 `aria-current="date"`。
+- 月曆鍵盤操作：方向鍵移動日期焦點、Enter/Space 選取、Home/End 移到月初/月末、PageUp/PageDown 切換月份；選取後需恢復焦點到所選日期。
+- 完成／未完成狀態不得只依賴顏色，必須同時有文字或符號；月曆需保留狀態圖例與鍵盤操作說明。
+- 主題 accent、狀態底色與 muted 文字對比不可低於 4.5:1；深色系統模式也需覆蓋月曆完成／未完成底色。
+- 主要按鈕與輸入欄位維持至少 44px 觸控高度；新增 icon-only 控制項必須提供 `aria-label`，純裝飾圖示需 `aria-hidden`。
+- 修改相關 UI 後需執行 `%TEMP%` 的 `validate-accessibility-p2.cjs` 靜態檢查與瀏覽器鍵盤操作驗證。
+
+## Apps Script 聚合同步 API（2026-12-22 新增）
+
+- `syncBundle` 一次完成個人／小組雲端 pull、pending records 上傳，並可選擇 `includeDashboard` 同時回傳小組 dashboard；`personal` 與 `group` 會分別回報成功或失敗。
+- 後端必須保持「先 pull、再決定哪些 records 需要上傳」的語意：任一啟用目的地已有較新或同時間雲端記錄時，該筆不得再以本機舊記錄上傳覆寫。
+- `groupDashboard` 一次回傳原 `groupProgress` 與 `groupStats` 的資料，必須沿用未分享者不回進度細節、userKey 匿名化為 `member-n` 的隱私規則。
+- 前端 `Sync.syncNow()` 優先使用 `syncBundle`；小組頁首次載入使用 `includeDashboard`，每日狀態切換使用 `groupDashboard`。
+- 只有後端明確回傳 `unknown action` 時才可 fallback 到 legacy 多請求流程；capability 只在本頁面生命周期記住，不得永久停用新 API。
+- 只有所有啟用目的地都成功時才可將 pending records 標記為 synced；部分失敗需保留下次重試與 `partialErrors`。
+- 聚合 API 的巢狀 `group.error` 若為 member/group not found，必須沿用原本自動清除本機小組狀態的處理。
+- 後端新版必須先部署 `/exec`，前端聚合路徑才會生效；未部署時前端會 fallback，功能可用但請求數不會下降。

@@ -81,6 +81,7 @@ const Store = {
       planId: null,
       theme: null,
       playbackSpeed: 1.0,
+      bibleFontSize: 19,
       endpoint: null,
       onboardingDone: false,
     }, Store.read(Store.KEY_SETTINGS, {}));

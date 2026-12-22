@@ -60,7 +60,7 @@ async function t1_unknownAction(endpoint) {
 async function t2_groupInfo(endpoint) {
   const div = addTest('t2', 'T2. groupInfo 查詢不存在小組 — 可讀取業務錯誤');
   try {
-    const r = await postSimple(endpoint, { action: 'groupInfo', groupId: 'POCXXXXX' });
+    const r = await postSimple(endpoint, { action: 'groupInfo', groupId: 'POCXXXXX', userKey: 'poc-readonly' });
     if (r.json && r.json.ok === false) {
       return finishTest(div, true, JSON.stringify(r.json, null, 2));
     }
@@ -78,8 +78,8 @@ async function t3_parallel(endpoint) {
   const div = addTest('t3', 'T3. 三個並行請求 — 連續呼叫穩定性');
   try {
     const rs = await Promise.all([
-      postSimple(endpoint, { action: 'groupInfo', groupId: 'POCAAAAA' }),
-      postSimple(endpoint, { action: 'groupInfo', groupId: 'POCBBBBB' }),
+      postSimple(endpoint, { action: 'groupInfo', groupId: 'POCAAAAA', userKey: 'poc-readonly' }),
+      postSimple(endpoint, { action: 'groupInfo', groupId: 'POCBBBBB', userKey: 'poc-readonly' }),
       postSimple(endpoint, { action: 'listMessages', groupId: 'POCAAAAA', userKey: 'poc' }),
     ]);
     const readable = rs.filter(r => r.json !== null).length;
@@ -106,7 +106,7 @@ async function t4_writeFlow(endpoint) {
     groupId = create.json.groupId;
 
     const msg = await postSimple(endpoint, {
-      action: 'postMessage', groupId, userKey, displayName: 'POC測試員', body: 'CORS POC 測試訊息',
+      action: 'postMessage', groupId, userKey, body: 'CORS POC 測試訊息',
     });
     log.push('postMessage: ' + JSON.stringify(msg.json));
     if (!msg.json || msg.json.ok !== true) {
@@ -120,6 +120,12 @@ async function t4_writeFlow(endpoint) {
       list.json.messages.some(m => m.body === 'CORS POC 測試訊息');
     if (!found) {
       return finishTest(div, false, 'listMessages 讀不到剛寫入的訊息：\n' + log.join('\n'));
+    }
+
+    const info = await postSimple(endpoint, { action: 'groupInfo', groupId, userKey });
+    log.push('groupInfo: ' + JSON.stringify(info.json));
+    if (!info.json || info.json.ok !== true || info.json.groupName !== 'POC測試小組(可刪)') {
+      return finishTest(div, false, 'groupInfo 讀不到剛建立的小組；詳見 log');
     }
 
     const leave = await postSimple(endpoint, { action: 'leaveGroup', groupId, userKey });
@@ -145,11 +151,11 @@ async function t5_syncProgress(endpoint) {
       return finishTest(div, false, 'createGroup 失敗：' + JSON.stringify(create.json));
     }
     groupId = create.json.groupId;
-    await postSimple(endpoint, { action: 'setShare', groupId, userKey, share: true });
+    await postSimple(endpoint, { action: 'setShare', groupId, userKey, shareReadingProgress: true });
 
     const sync = await postSimple(endpoint, {
-      action: 'syncProgress', groupId, userKey,
-      items: [{ planId: 'poc_plan', planDate: '2027-01-01', status: 'done' }],
+      action: 'syncProgress', groupId, userKey, displayName: 'POC同步員',
+      records: [{ planId: 'poc_plan', planDate: '2027-01-01', status: 'COMPLETED', updatedAt: Date.now() }],
     });
     log.push('syncProgress: ' + JSON.stringify(sync.json));
 
@@ -158,7 +164,9 @@ async function t5_syncProgress(endpoint) {
 
     await postSimple(endpoint, { action: 'leaveGroup', groupId, userKey });
 
-    const ok = mine.json && mine.json.ok === true;
+    const record = mine.json && Array.isArray(mine.json.records) &&
+      mine.json.records.find(r => r.planId === 'poc_plan' && r.planDate === '2027-01-01');
+    const ok = mine.json && mine.json.ok === true && record && record.status === 'COMPLETED';
     return finishTest(div, ok === true, log.join('\n'));
   } catch (e) {
     return finishTest(div, false, '例外：\n' + e.message + '\n' + log.join('\n'));
@@ -183,5 +191,14 @@ async function runTests(includeWrite) {
   summaryEl.style.color = pass === total ? '#2e7d32' : '#c62828';
 }
 
-document.getElementById('btnReadonly').addEventListener('click', () => runTests(false));
-document.getElementById('btnFull').addEventListener('click', () => runTests(true));
+const pocDevMode = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
+  new URLSearchParams(location.search).get('dev') === '1';
+
+if (!pocDevMode) {
+  document.getElementById('prodNotice').hidden = false;
+  document.getElementById('endpointCard').hidden = true;
+  document.getElementById('testPanel').hidden = true;
+} else {
+  document.getElementById('btnReadonly').addEventListener('click', () => runTests(false));
+  document.getElementById('btnFull').addEventListener('click', () => runTests(true));
+}

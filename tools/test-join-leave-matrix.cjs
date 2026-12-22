@@ -26,7 +26,7 @@ global.Utilities = {
   computeDigest: (a, input) => [...crypto.createHash('sha256').update(input, 'utf8').digest()].map(b => b > 127 ? b - 256 : b),
   DigestAlgorithm: { SHA_256: 'SHA_256' }, Charset: { UTF_8: 'UTF_8' }, getUuid: () => crypto.randomUUID(),
 };
-eval(fs.readFileSync('D:/try/1218/tools/apps-script/Code.gs', 'utf8'));
+eval(fs.readFileSync('D:/Try/1221/bible-reading-plan/tools/apps-script/Code.gs', 'utf8'));
 
 function reset() {
   ['Groups', 'Members', 'SharedProgress', 'Messages', 'RegisteredUsers'].forEach(n => { sheets[n] = { rows: [] }; mockSheet(n); });
