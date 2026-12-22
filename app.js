@@ -1,0 +1,1081 @@
+/* App 主程式：hash routing、視圖渲染、主題、安裝提示、toast。
+   步驟 3：今日讀經（含經文、回報、統計）、月曆、補打卡已接上真實資料。 */
+'use strict';
+
+const view = document.getElementById('view');
+
+// ---------- 小工具 ----------
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+function placeholder(icon, title, note) {
+  return '<div class="placeholder"><div class="pi">' + icon + '</div>' +
+    '<h1>' + title + '</h1><p>' + note + '</p></div>';
+}
+
+// ---------- 日期工具 ----------
+function parseDate(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function fmtDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function addDays(dateStr, days) {
+  const d = parseDate(dateStr);
+  d.setDate(d.getDate() + days);
+  return fmtDate(d);
+}
+// 2026-12-22 → 2026-12-22(二)
+function dateWithWeekday(dateStr) {
+  const w = '日一二三四五六'[parseDate(dateStr).getDay()];
+  return dateStr + '(' + w + ')';
+}
+
+// ---------- 頁面狀態 ----------
+const state = {
+  todayDate: Data.todayStr(),   // 今日頁目前檢視的日期
+  calMonth: Data.todayStr().substring(0, 7),  // 月曆目前月份 yyyy-MM
+  calSelected: Data.todayStr(), // 月曆選取日期
+  groupDate: Data.todayStr(),   // 小組每日狀態檢視日期
+};
+
+function statusText(s) {
+  return s === 'done' ? '已完成' : s === 'not_completed' ? '尚未完成' : '尚未回報';
+}
+
+// 回報／清除（補打卡共用）
+function reportDay(planId, planDate, status) {
+  const cur = Store.getProgress(planId)[planDate];
+  if (cur === status) {
+    Store.setDayStatus(planId, planDate, 'none');
+    toast('已清除回報');
+  } else {
+    Store.setDayStatus(planId, planDate, status);
+    toast(status === 'done' ? '已標記完成' : '已尚未完成');
+  }
+  Sync.syncQuietly(); // 已加入小組時背景同步
+}
+
+// 共用經文渲染：今日頁與月曆明細共用。每章附音訊播放鈕與官方頁面連結，
+// 播放中依 VerseTimingEstimator 估算高亮目前經節。
+async function renderChaptersInto(entry, container) {
+  container.innerHTML = '<div class="box muted">經文載入中…</div>';
+  try {
+    const chapters = await Data.chaptersFor(entry.readingText);
+    if (!container.isConnected) return;
+    container.innerHTML = chapters.map((ch, ci) =>
+      '<div class="box" data-chapter-idx="' + ci + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap">' +
+      '<h2 style="color:var(--fg);font-size:17px;margin:0">' +
+      esc(ch.ref.bookName) + ' 第' + ch.ref.chapter + '章</h2>' +
+      '<span style="display:flex;gap:6px;align-items:center;flex-shrink:0">' +
+      '<button class="btn ghost play-btn" data-ci="' + ci + '" data-key="' + ch.ref.bookCode + '-' + ch.ref.chapter + '" style="padding:5px 10px;font-size:14px">▶ 播放</button>' +
+      '</span></div>' +
+      '<ul class="verses">' + ch.verses.map((v, vi) =>
+        '<li class="verse" data-vi="' + vi + '"><span class="vnum">' + v.verse + '</span><span class="vtext">' + esc(v.text) + '</span></li>'
+      ).join('') + '</ul></div>'
+    ).join('');
+
+    // 播放按鈕
+    container.querySelectorAll('.play-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const ch = chapters[+btn.dataset.ci];
+        const key = ch.ref.bookCode + '-' + ch.ref.chapter;
+        btn.textContent = '載入中…';
+        try {
+          await AudioPlayer.playChapter(ch.ref, ch.verses.map(v => v.text.length), verseIdx => {
+            highlightVerse(container, key, verseIdx);
+          });
+        } finally {
+          refreshPlayButtons(container);
+        }
+      });
+    });
+    refreshPlayButtons(container);
+  } catch (e) {
+    if (container.isConnected) {
+      container.innerHTML = '<div class="box"><p class="err">經文載入失敗：' + esc(e.message) + '</p></div>';
+    }
+  }
+}
+
+// 播放中高亮目前估算經節（同時只會有一章在播）
+function highlightVerse(container, chapterKey, verseIdx) {
+  container.querySelectorAll('.verse.hl').forEach(el => el.classList.remove('hl'));
+  if (verseIdx === null || verseIdx === undefined) return;
+  if (AudioPlayer.chapterKey !== chapterKey) return;
+  const btn = container.querySelector('.play-btn[data-key="' + chapterKey + '"]');
+  const box = btn && btn.closest('[data-chapter-idx]');
+  if (!box) return;
+  const verse = box.querySelector('.verse[data-vi="' + verseIdx + '"]');
+  if (verse) {
+    verse.classList.add('hl');
+    verse.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+// 依播放狀態更新按鈕文字與章節標記
+function refreshPlayButtons(container) {
+  if (!container || !container.isConnected) return;
+  container.querySelectorAll('.play-btn').forEach(btn => {
+    const active = AudioPlayer.chapterKey === btn.dataset.key;
+    btn.textContent = active ? (AudioPlayer.el && !AudioPlayer.el.paused ? '⏸ 暫停' : '▶ 繼續') : '▶ 播放';
+    const box = btn.closest('[data-chapter-idx]');
+    if (box) box.classList.toggle('playing', active);
+  });
+}
+
+// 音訊狀態變化時刷新所有可見播放按鈕
+document.addEventListener('audiostate', () => {
+  document.querySelectorAll('.play-btn').forEach(btn => {
+    const container = btn.closest('#chapters, #calChapters');
+    if (container) refreshPlayButtons(container);
+  });
+});
+
+// ---------- 視圖 ----------
+// 渲染序號：async 視圖在 await 期間可能被更新的渲染取代，
+// 提交 DOM 前必須確認自己仍是最新一次，否則舊渲染會覆蓋新狀態（競態條件）
+let renderSeq = 0;
+
+// 登入成功後的身份接管：切換 userKey、選擇性帶入裝置上現有記錄、
+// 恢復小組成員 context、雙向同步（雲端還原＋本機上傳）
+async function adoptLogin(claimed) {
+  const id = Store.getIdentity() || {};
+  const oldKey = id.userKey;
+  const switching = oldKey && oldKey !== claimed.userKey;
+  let oldCount = 0;
+  if (switching) {
+    const oldAll = Store.read(Store.KEY_PROGRESS_PREFIX + oldKey, {});
+    for (const planId of Object.keys(oldAll)) oldCount += Object.keys(oldAll[planId] || {}).length;
+  }
+  const wasInGroup = id.groupId;
+  Store.patchIdentity({
+    userKey: claimed.userKey,
+    displayName: claimed.displayName,
+    hasPairPassword: true,
+    keyAdopted: !!switching,
+  });
+  if (switching && oldCount > 0) {
+    if (confirm('這台裝置上有 ' + oldCount + ' 筆未登入時的記錄，要帶入「' + claimed.displayName + '」的帳號嗎？')) {
+      Store.absorbProgressFrom(oldKey);
+    }
+  }
+  // 恢復小組 context：成員資格是雲端事實，登入後自動接上（若目前無小組）
+  if (!wasInGroup && Array.isArray(claimed.memberships) && claimed.memberships.length > 0) {
+    const m = claimed.memberships[0];
+    Store.patchIdentity({ groupId: m.groupId, groupName: m.groupName });
+    toast('已恢復「' + m.groupName + '」小組成員身份');
+  }
+  Store.resetSynced();
+  await Sync.syncNow().catch(() => {});
+}
+
+const Views = {
+
+  async today() {
+    const seq = ++renderSeq;
+    const settings = Store.getSettings();
+    if (!settings.planId) {
+      location.hash = '#/onboarding';
+      return;
+    }
+    const plan = await Data.loadPlan(settings.planId);
+    if (seq !== renderSeq) return;
+    const dateStr = state.todayDate;
+    const entry = Data.entryForDate(plan, dateStr);
+    const progress = Store.getProgress(plan.planId);
+    const stats = Stats.calc(plan, progress, Data.todayStr());
+
+    let html = '<h1>' + esc(plan.name) + '</h1>';
+    html += '<div class="row" style="margin-bottom:10px">' +
+      '<button class="btn ghost" id="prevDay">前一天</button>' +
+      '<button class="btn ghost" id="goToday">今天</button>' +
+      '<button class="btn ghost" id="nextDay">後一天</button></div>';
+    html += '<h2 style="color:var(--fg);font-size:19px;margin:0 0 10px">' +
+      dateStr.replace(/^(\d+)-(\d+)-(\d+)$/, '$1 年 $2 月 $3 日').replace(/ 0/g, ' ') + '</h2>';
+
+    // 讀經內容卡
+    html += '<div class="box">';
+    if (!entry) {
+      html += '<p style="margin:0">這一天沒有安排讀經內容</p>' +
+        '<p class="muted" style="font-size:13px;margin:6px 0 0">計劃期間 ' + plan.startDate + '～' + plan.endDate + '</p>';
+    } else {
+      html += '<div class="muted" style="font-size:13px">第 ' + entry.dayNumber + ' 天／共 ' + plan.totalDays + ' 天</div>' +
+        '<div style="font-size:22px;font-weight:700;margin:4px 0">' + esc(entry.readingText) + '</div>' +
+        (entry.chapterCount ? '<div class="muted" style="font-size:13px">章數：' + entry.chapterCount + '</div>' : '') +
+        (entry.note ? '<div class="muted" style="font-size:13px">備註：' + esc(entry.note) + '</div>' : '');
+    }
+    html += '</div>';
+
+    // 經文（lazy 載入，先渲染骨架再填入）
+    if (entry) {
+      html += '<div id="chapters"><div class="box muted">經文載入中…</div></div>';
+    }
+
+    // 回報卡
+    if (entry) {
+      const st = progress[entry.planDate];
+      html += '<div class="box"><strong>今日回報狀態：' + statusText(st) + '</strong>' +
+        '<div class="row" style="margin-top:8px">' +
+        '<button class="btn" id="reportDone">速讀已完成</button>' +
+        '<button class="btn ghost" id="reportNotDone">尚未完成</button></div>' +
+        (st ? '<p class="muted" style="font-size:12px;margin:6px 0 0">再點一次相同按鈕可清除回報</p>' : '') +
+        '</div>';
+    }
+
+    // 統計卡
+    html += '<div class="box"><strong>個人進度摘要</strong>' +
+      '<div class="progress"><div style="width:' + Math.round(stats.completionRate * 100) + '%"></div></div>' +
+      '<div class="muted" style="font-size:14px;margin-top:6px">' +
+      '已完成 ' + stats.completedDays + ' 天／共 ' + stats.totalDays + ' 天（' + Stats.percent(stats.completionRate) + '）<br>' +
+      '連續完成 ' + stats.currentStreak + ' 天；截至今天應完成 ' + Stats.percent(stats.expectedRate) +
+      (stats.unreportedDueDays ? '<br>逾期未回報 ' + stats.unreportedDueDays + ' 天' : '') +
+      '</div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn ghost" id="syncMonthBtn">回報進度</button>' +
+      '<span class="muted" style="font-size:12px">將本月已回報紀錄上傳至小組</span></div>' +
+      '<div id="syncMonthMsg" class="muted" style="font-size:13px;margin-top:4px"></div></div>';
+
+    view.innerHTML = html;
+
+    // 事件
+    document.getElementById('prevDay').addEventListener('click', () => { state.todayDate = addDays(dateStr, -1); Views.today(); });
+    document.getElementById('nextDay').addEventListener('click', () => { state.todayDate = addDays(dateStr, 1); Views.today(); });
+    document.getElementById('goToday').addEventListener('click', () => { state.todayDate = Data.todayStr(); Views.today(); });
+    const rd = document.getElementById('reportDone');
+    if (rd) rd.addEventListener('click', () => { reportDay(plan.planId, entry.planDate, 'done'); Views.today(); });
+    const rn = document.getElementById('reportNotDone');
+    if (rn) rn.addEventListener('click', () => { reportDay(plan.planId, entry.planDate, 'not_completed'); Views.today(); });
+
+    // 回報進度（對應 Android 月曆「更新進度」→ syncMonth）：上傳目前檢視月份的已回報紀錄
+    document.getElementById('syncMonthBtn').addEventListener('click', async () => {
+      const msgEl = document.getElementById('syncMonthMsg');
+      const btn = document.getElementById('syncMonthBtn');
+      const month = dateStr.substring(0, 7);
+      const [yy, mm] = month.split('-').map(Number);
+      btn.disabled = true;
+      msgEl.textContent = '上傳中…（Apps Script 冷啟動可能需 10–20 秒）';
+      try {
+        const count = await Sync.syncMonth(plan.planId, month);
+        msgEl.textContent = count === 0
+          ? yy + ' 年 ' + mm + ' 月沒有已回報紀錄'
+          : '已回報 ' + yy + ' 年 ' + mm + ' 月進度（' + count + ' 筆）';
+      } catch (e) {
+        msgEl.textContent = '回報進度失敗：' + e.message;
+      }
+      btn.disabled = false;
+    });
+
+    // 非同步載入經文
+    if (entry) {
+      renderChaptersInto(entry, document.getElementById('chapters'));
+    }
+  },
+
+  async calendar() {
+    const seq = ++renderSeq;
+    const settings = Store.getSettings();
+    if (!settings.planId) {
+      location.hash = '#/onboarding';
+      return;
+    }
+    const plan = await Data.loadPlan(settings.planId);
+    if (seq !== renderSeq) return;
+    const [cy, cm] = state.calMonth.split('-').map(Number);
+    const progress = Store.getProgress(plan.planId);
+    const scheduleDates = {};
+    plan.entries.forEach(e => { scheduleDates[e.planDate] = e; });
+
+    let html = '<h1>月曆</h1>';
+    html += '<div class="row" style="justify-content:space-between;margin-bottom:10px">' +
+      '<button class="btn ghost" id="calPrev">上一月</button>' +
+      '<strong style="font-size:18px">' + cy + ' 年 ' + cm + ' 月</strong>' +
+      '<button class="btn ghost" id="calNext">下一月</button></div>';
+    html += '<div class="row" style="margin-bottom:10px"><button class="btn ghost" id="calToday">回到今天</button></div>';
+
+    // 月曆格
+    html += '<div class="cal-grid">' +
+      ['日', '一', '二', '三', '四', '五', '六'].map(w => '<div class="cal-w">' + w + '</div>').join('');
+    const first = new Date(cy, cm - 1, 1);
+    const offset = first.getDay();
+    const daysInMonth = new Date(cy, cm, 0).getDate();
+    for (let i = 0; i < offset; i++) html += '<div class="cal-cell empty"></div>';
+    const todayStr = Data.todayStr();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = state.calMonth + '-' + String(d).padStart(2, '0');
+      const st = progress[ds];
+      const has = !!scheduleDates[ds];
+      const cls = ['cal-cell'];
+      if (st === 'done') cls.push('st-done');
+      else if (st === 'not_completed') cls.push('st-notdone');
+      else if (has) cls.push('st-has');
+      if (ds === state.calSelected) cls.push('sel');
+      if (ds === todayStr) cls.push('today');
+      html += '<div class="' + cls.join(' ') + '" data-date="' + ds + '">' +
+        '<span class="cal-d">' + d + '</span>' +
+        (has ? '<span class="cal-s">' + (st === 'done' ? '完成' : st === 'not_completed' ? '未完' : '讀經') + '</span>' : '') +
+        '</div>';
+    }
+    html += '</div>';
+
+    // 選取日期明細
+    const sel = state.calSelected;
+    const selEntry = scheduleDates[sel];
+    const selStatus = progress[sel];
+    html += '<div class="box" style="margin-top:12px"><strong>' + sel + '</strong>';
+    if (!selEntry) {
+      html += '<p class="muted" style="margin:6px 0 0">這一天沒有安排讀經內容</p>';
+    } else {
+      html += '<div style="font-size:20px;font-weight:700;margin:6px 0">' + esc(selEntry.readingText) + '</div>' +
+        '<div class="muted" style="font-size:13px">第 ' + selEntry.dayNumber + ' 天' +
+        (selEntry.chapterCount ? '・章數：' + selEntry.chapterCount : '') + '・狀態：' + statusText(selStatus) + '</div>' +
+        '<div class="row" style="margin-top:8px">' +
+        '<button class="btn" id="calReportDone">速讀已完成</button>' +
+        '<button class="btn ghost" id="calReportNotDone">尚未完成</button>' +
+        '<button class="btn ghost" id="calOpenToday">在聖經頁開啟</button></div>';
+    }
+    html += '</div>';
+    html += '<p class="muted" style="font-size:13px">圖例：綠＝已完成、紅＝明確回報未完成</p>';
+
+    view.innerHTML = html;
+
+    document.getElementById('calPrev').addEventListener('click', () => {
+      state.calMonth = fmtDate(new Date(cy, cm - 2, 1)).substring(0, 7);
+      Views.calendar();
+    });
+    document.getElementById('calNext').addEventListener('click', () => {
+      state.calMonth = fmtDate(new Date(cy, cm, 1)).substring(0, 7);
+      Views.calendar();
+    });
+    document.getElementById('calToday').addEventListener('click', async () => {
+      state.calMonth = Data.todayStr().substring(0, 7);
+      state.calSelected = Data.todayStr();
+      await Views.calendar();
+      const todayCell = view.querySelector('.cal-cell.today');
+      if (todayCell) todayCell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    view.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
+      cell.addEventListener('click', () => {
+        state.calSelected = cell.dataset.date;
+        Views.calendar();
+      });
+    });
+    const crd = document.getElementById('calReportDone');
+    if (crd) crd.addEventListener('click', () => { reportDay(plan.planId, sel, 'done'); Views.calendar(); });
+    const crn = document.getElementById('calReportNotDone');
+    if (crn) crn.addEventListener('click', () => { reportDay(plan.planId, sel, 'not_completed'); Views.calendar(); });
+    const cot = document.getElementById('calOpenToday');
+    if (cot) cot.addEventListener('click', () => {
+      state.todayDate = sel;
+      location.hash = '#/today';
+    });
+  },
+
+  async progress() {
+    const seq = ++renderSeq;
+    const settings = Store.getSettings();
+    if (!settings.planId) {
+      location.hash = '#/onboarding';
+      return;
+    }
+    const plan = await Data.loadPlan(settings.planId);
+    if (seq !== renderSeq) return;
+    const progress = Store.getProgress(plan.planId);
+    const stats = Stats.calc(plan, progress, Data.todayStr());
+
+    // 以下比照 Android ProgressScreen：圓環、年度對比、連續徽章、狀態堆疊、每月長條
+    const G = '#66BB6A', LG = '#A5D6A7', RD = '#EF9A9A', GY = '#E0E0E0', BL = '#90CAF9';
+    const pct = v => Math.round(v * 100) + '%';
+    const bar = (fraction, color, h) =>
+      '<div class="progress" style="height:' + (h || 10) + 'px"><div style="width:' + Math.round(fraction * 100) + '%;background:' + color + '"></div></div>';
+
+    // A. 完成率圓環（SVG）
+    const R = 60, CIRC = 2 * Math.PI * R;
+    const frac = Math.min(1, stats.completionRate);
+    const donut =
+      '<svg width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0">' +
+      '<circle cx="75" cy="75" r="' + R + '" fill="none" stroke="' + GY + '" stroke-width="16"/>' +
+      '<circle cx="75" cy="75" r="' + R + '" fill="none" stroke="' + G + '" stroke-width="16" stroke-linecap="round"' +
+      ' stroke-dasharray="' + (CIRC * frac) + ' ' + CIRC + '" transform="rotate(-90 75 75)" class="donut-anim"/>' +
+      '<text x="75" y="70" text-anchor="middle" font-size="26" font-weight="700" fill="' + G + '">' + pct(stats.completionRate) + '</text>' +
+      '<text x="75" y="92" text-anchor="middle" font-size="13" fill="var(--muted)">完成</text></svg>';
+
+    // pace 訊息（比照 Android paceMessage）
+    const diff = stats.completedDays - stats.dueDays;
+    const pace = diff > 0 ? '你很棒，超前進度 ' + diff + ' 天！'
+      : diff === 0 ? '完全跟上進度，繼續保持！'
+      : '再 ' + (-diff) + ' 天就追上進度了！';
+
+    let html = '<h1>個人進度</h1><div class="muted" style="margin-bottom:10px">' + esc(plan.name) + '</div>';
+
+    // A. 圓環卡
+    html += '<div class="box"><div class="row" style="flex-wrap:nowrap;gap:16px">' + donut +
+      '<div><div style="font-weight:700;font-size:17px;line-height:1.5">' +
+      (stats.completedDays > 0
+        ? '你已經完成<br>' + stats.completedDays + ' 天的旅程！'
+        : '踏出第一步，<br>今天開始讀經吧！') +
+      '</div><div class="muted" style="font-size:13px;margin-top:4px">全計劃共 ' + stats.totalDays + ' 天</div></div>' +
+      '</div></div>';
+
+    // B. 年度進度對比
+    html += '<div class="box"><strong>年度進度對比</strong>' +
+      '<div class="row" style="justify-content:space-between;margin-top:8px"><span>時間進度</span><span class="muted" style="font-size:13px">' + stats.dueDays + '/' + stats.totalDays + ' 天</span></div>' +
+      bar(stats.expectedRate, BL) +
+      '<div class="row" style="justify-content:space-between;margin-top:8px"><span>我的完成</span><span class="muted" style="font-size:13px">' + stats.completedDays + '/' + stats.totalDays + ' 天</span></div>' +
+      bar(stats.completionRate, G) +
+      '<div style="color:var(--accent);font-weight:700;margin-top:8px">' + pace + '</div></div>';
+
+    // C. 連續完成徽章
+    html += '<div class="box"><div class="row" style="flex-wrap:nowrap;gap:10px">' +
+      '<span style="font-size:16px">連續完成</span>' +
+      '<span style="font-size:38px;font-weight:700;color:' + G + ';line-height:1">' + stats.currentStreak + '</span>' +
+      '<span style="font-size:16px">天</span>' +
+      (stats.currentStreak >= 7 ? '<span style="color:var(--accent)">持續得力！</span>' : '') +
+      '</div></div>';
+
+    // D. 狀態分布堆疊長條
+    const total3 = stats.completedDays + stats.notCompletedDays + stats.unreportedDueDays;
+    const seg = (n, color) => n > 0 ? '<div style="flex:' + n + ';background:' + color + '"></div>' : '';
+    html += '<div class="box"><strong>到今天為止的讀經情況</strong>' +
+      '<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0">' +
+      (total3 === 0 ? '<div style="flex:1;background:' + GY + '"></div>'
+        : seg(stats.completedDays, LG) + seg(stats.notCompletedDays, RD) + seg(stats.unreportedDueDays, GY)) +
+      '</div>' +
+      '<div class="row" style="font-size:13px;gap:12px">' +
+      '<span><i class="dot" style="background:' + LG + '"></i>完成 ' + stats.completedDays + '</span>' +
+      '<span><i class="dot" style="background:' + RD + '"></i>未完成 ' + stats.notCompletedDays + '</span>' +
+      '<span><i class="dot" style="background:' + GY + '"></i>未回報 ' + stats.unreportedDueDays + '</span>' +
+      '</div></div>';
+
+    // E. 每月完成概況（僅已開始月份，比照 Android）
+    const currentMonth = Data.todayStr().substring(0, 7);
+    const started = stats.monthlyOverview.filter(m => m.yearMonth <= currentMonth);
+    if (started.length) {
+      html += '<div class="box"><strong>每月完成概況</strong>' + started.map(m => {
+        const mf = m.totalDays ? m.completedDays / m.totalDays : 0;
+        return '<div class="row" style="justify-content:space-between;margin-top:8px"><span>' + m.yearMonth + '</span>' +
+          '<span class="muted" style="font-size:13px">' + m.completedDays + '/' + m.totalDays + '</span></div>' +
+          bar(mf, LG, 10);
+      }).join('') + '</div>';
+    }
+
+    view.innerHTML = html;
+  },
+
+  async group() {
+    ++renderSeq;
+    const settings = Store.getSettings();
+    const id = Store.getIdentity();
+    const inGroup = id && id.groupId;
+
+    let html = '<h1>小組</h1>';
+
+    if (!inGroup) {
+      // 建立／加入小組
+      html += '<div class="box"><h2>顯示名稱</h2>' +
+        '<input type="text" id="displayNameInput" style="width:100%" placeholder="小組成員看到的名字" value="' + esc((id && id.displayName) || '') + '">' +
+        '<p class="muted" style="font-size:13px">重新安裝或換裝置時，用相同且唯一的顯示名稱重新加入，可還原雲端進度</p></div>' +
+        '<div class="box"><h2>加入小組</h2>' +
+        '<input type="text" id="inviteInput" style="width:100%" placeholder="邀請碼（8 碼，請向區長索取）" maxlength="8">' +
+        '<div id="pwClaimBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--accent,#7a3b1e);border-radius:8px">' +
+        '<p style="margin:0 0 6px;font-size:14px"><strong>此顯示名稱已設定登入密碼</strong><br><span class="muted" style="font-size:13px">若您在其他裝置使用過同一身份，請輸入當初設定的登入密碼，即可還原雲端進度並在多裝置共用</span></p>' +
+        '<input type="password" id="claimPwInput" style="width:100%" placeholder="登入密碼（至少 4 個字）">' +
+        '</div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn" id="joinGroupBtn">加入小組</button></div>' +
+        '<p class="muted" style="font-size:13px">小組由區長事先建立，請向區長索取邀請碼</p>' +
+        '<p class="muted" style="font-size:13px"><strong>手機和電腦都要用？</strong>在原裝置的「設定 → 管理 → 登入密碼」設定密碼，新裝置加入時輸入同一密碼即可共用身份與進度</p></div>';
+      view.innerHTML = html;
+
+      document.getElementById('joinGroupBtn').addEventListener('click', () => groupAction(async () => {
+        const name = document.getElementById('displayNameInput').value.trim();
+        const code = document.getElementById('inviteInput').value.trim().toUpperCase();
+        if (!name) throw new Error('請先填寫顯示名稱');
+        if (!code) throw new Error('請填寫邀請碼');
+        const pwBox = document.getElementById('pwClaimBox');
+        const pw = document.getElementById('claimPwInput').value.trim();
+        // 已要求密碼且已填寫：先驗證密碼取回原始 userKey，再以原始身份加入
+        if (pwBox.style.display !== 'none' && pw) {
+          const claimed = await Gateway.claimIdentity(name, pw);
+          Store.patchIdentity({ userKey: claimed.userKey, hasPairPassword: true, keyAdopted: true });
+        }
+        const userKey = Store.ensureUserKey();
+        const r = await Gateway.joinGroup(code, userKey, name);
+        if (r.requirePassword) {
+          pwBox.style.display = '';
+          document.getElementById('claimPwInput').focus();
+          throw new Error('此顯示名稱已設定登入密碼，請輸入密碼後再按一次「加入小組」');
+        }
+        const info = await Gateway.groupInfo(code, userKey).catch(() => null);
+        Store.patchIdentity({ displayName: name, groupId: code, groupName: (info && info.groupName) || code, shareReadingProgress: true });
+        await Gateway.setShare(code, userKey, true).catch(() => {});
+        Store.resetSynced(); // 讓累積至今的記錄全部帶進新小組
+        await Sync.syncNow().catch(() => {});
+        toast(r.relinked ? '已加入，並還原先前的雲端進度' : '已加入小組');
+      }));
+      return;
+    }
+
+    // 已加入小組
+    const userKey = Store.ensureUserKey();
+    const shareOn = id.shareReadingProgress !== false;
+    html += '<div class="box"><strong style="font-size:17px">' + esc((id.displayName || '未命名成員') + '@' + (id.groupName || '我的小組')) + '</strong>' +
+      '<div class="muted" style="font-size:13px">邀請碼：' + esc(id.groupId) + '（分享給組員即可加入）</div>' +
+      '<div class="row" style="margin-top:8px">' +
+      '<button class="btn" id="groupRefresh">重新整理</button></div>' +
+      '<div class="row" style="margin-top:8px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer">' +
+      '<input type="checkbox" id="shareToggle"' + (shareOn ? ' checked' : '') + '>分享我的讀經進度給小組</label></div>' +
+      '<div id="groupSyncStatus" class="muted" style="font-size:13px;margin-top:4px"></div></div>';
+
+    html += '<div id="groupData"><div class="box muted">按「重新整理」載入小組進度，或稍候自動載入…</div></div>';
+    view.innerHTML = html;
+
+    document.getElementById('shareToggle').addEventListener('change', async e => {
+      const on = e.target.checked;
+      Store.patchIdentity({ shareReadingProgress: on });
+      try {
+        await Gateway.setShare(id.groupId, userKey, on);
+        toast(on ? '已開啟分享' : '已關閉分享');
+      } catch (err) {
+        toast('設定失敗：' + err.message);
+      }
+    });
+    document.getElementById('groupRefresh').addEventListener('click', () => loadGroupData(true));
+
+    // 進入頁面自動載入
+    loadGroupData(false);
+
+    async function loadGroupData(manual) {
+      const container = document.getElementById('groupData');
+      const statusEl = document.getElementById('groupSyncStatus');
+      if (!container) return;
+      if (manual) container.innerHTML = '<div class="box muted">同步中…（Apps Script 冷啟動可能需 10–20 秒）</div>';
+      try {
+        const syncResult = await Sync.syncNow();
+        if (statusEl && !syncResult.skipped) {
+          statusEl.textContent = '已同步：上傳 ' + (syncResult.uploaded || 0) + ' 筆、還原 ' + (syncResult.merged || 0) + ' 筆（' + new Date().toLocaleTimeString() + '）';
+        }
+        const plan = await Data.loadPlan(settings.planId || 'annual_2027');
+        const [gp, gs] = await Promise.all([
+          Gateway.groupProgress(id.groupId, userKey, plan.planId),
+          Gateway.groupStats(id.groupId, userKey, plan.planId, state.groupDate),
+        ]);
+        if (!document.getElementById('groupData')) return;
+        container.innerHTML = renderGroupData(gp, gs, plan);
+        bindGroupDataEvents(plan);
+      } catch (e) {
+        if (document.getElementById('groupData')) {
+          container.innerHTML = '<div class="box"><p class="err">載入失敗：' + esc(e.message) + '</p></div>';
+        }
+      }
+    }
+
+    function renderGroupData(gp, gs, plan) {
+      const monthKey = state.groupDate.substring(0, 7);
+      const monthTotal = plan.entries.filter(e => e.planDate.startsWith(monthKey)).length;
+      const sharing = gp.members.filter(m => m.sharing);
+      const avg = f => sharing.length === 0 ? 0 : sharing.reduce((s, m) => s + f(m), 0) / sharing.length;
+      const avgYear = plan.totalDays ? avg(m => m.totalCompleted / plan.totalDays) : 0;
+      const avgMonth = monthTotal ? avg(m => (m.monthlyCompleted[monthKey] || 0) / monthTotal) : 0;
+      const pct = v => (v * 100).toFixed(1) + '%';
+
+      let out = '<div class="box"><strong>小組整體進度</strong>' +
+        '<div class="row" style="justify-content:space-between;margin-top:6px"><span>年度平均</span><strong>' + pct(avgYear) + '</strong></div>' +
+        '<div class="progress"><div style="width:' + Math.round(avgYear * 100) + '%"></div></div>' +
+        '<div class="row" style="justify-content:space-between;margin-top:6px"><span>本月平均（' + monthKey + '）</span><strong>' + pct(avgMonth) + '</strong></div>' +
+        '<div class="progress"><div style="width:' + Math.round(avgMonth * 100) + '%;background:#81c784"></div></div>' +
+        '<div class="muted" style="font-size:13px;margin-top:6px">已開啟分享 ' + gp.sharingMembers + ' 人；未分享 ' + gp.notShared + ' 人不計入平均</div></div>';
+
+      // 成員進度
+      const sorted = gp.members.slice().sort((a, b) =>
+        (b.sharing ? b.totalCompleted : -1) - (a.sharing ? a.totalCompleted : -1));
+      out += '<div class="box"><strong>成員進度</strong>' + sorted.map(m => {
+        if (!m.sharing) {
+          return '<div class="member-row"><span>' + esc(m.displayName) + '</span><span class="muted" style="font-size:13px">🔒 未分享進度</span></div>';
+        }
+        const yf = plan.totalDays ? m.totalCompleted / plan.totalDays : 0;
+        const mc = m.monthlyCompleted[monthKey] || 0;
+        const mf = monthTotal ? mc / monthTotal : 0;
+        return '<div class="member-row" style="flex-direction:column;align-items:stretch;gap:4px">' +
+          '<strong>' + esc(m.displayName) + '</strong>' +
+          '<div class="row" style="justify-content:space-between;font-size:13px"><span class="muted">年度</span><span>' + m.totalCompleted + '/' + plan.totalDays + ' 天・' + pct(yf) + '</span></div>' +
+          '<div class="progress"><div style="width:' + Math.round(yf * 100) + '%"></div></div>' +
+          '<div class="row" style="justify-content:space-between;font-size:13px"><span class="muted">本月</span><span>' + mc + '/' + monthTotal + ' 天・' + pct(mf) + '</span></div>' +
+          '<div class="progress"><div style="width:' + Math.round(mf * 100) + '%;background:#81c784"></div></div></div>';
+      }).join('') + '</div>';
+
+      // 每日狀態
+      const icon = s => s === 'SHARED_COMPLETED' ? '✅' : s === 'NOT_SHARED' ? '🔒' : '🔶';
+      out += '<div class="box"><strong>每日狀態</strong>' +
+        '<div class="row" style="justify-content:space-between;margin:8px 0">' +
+        '<button class="btn ghost" id="gsPrev">前一天</button><strong>' + dateWithWeekday(state.groupDate) + '</strong>' +
+        '<button class="btn ghost" id="gsToday">今天</button>' +
+        '<button class="btn ghost" id="gsNext">後一天</button></div>' +
+        gs.members.map(m =>
+          '<div class="member-row"><span>' + icon(m.status) + '</span><span style="flex:1">' + esc(m.displayName) + '</span></div>'
+        ).join('') +
+        '<div class="muted" style="font-size:12px;margin-top:6px">✅ 完成　🔶 努力中　🔒 未分享</div></div>';
+      return out;
+    }
+
+    function bindGroupDataEvents(plan) {
+      const shift = days => {
+        state.groupDate = addDays(state.groupDate, days);
+        refreshDayStatus(plan);
+      };
+      document.getElementById('gsPrev').addEventListener('click', () => shift(-1));
+      document.getElementById('gsNext').addEventListener('click', () => shift(1));
+      document.getElementById('gsToday').addEventListener('click', () => {
+        state.groupDate = Data.todayStr();
+        refreshDayStatus(plan);
+      });
+    }
+
+    async function refreshDayStatus(plan) {
+      try {
+        const gs = await Gateway.groupStats(id.groupId, userKey, plan.planId, state.groupDate);
+        // 只更新每日狀態卡：重新渲染整塊最簡單
+        const gp = await Gateway.groupProgress(id.groupId, userKey, plan.planId);
+        const container = document.getElementById('groupData');
+        if (container) {
+          container.innerHTML = renderGroupData(gp, gs, plan);
+          bindGroupDataEvents(plan);
+        }
+      } catch (e) {
+        toast('載入失敗：' + e.message);
+      }
+    }
+
+    async function groupAction(fn) {
+      try {
+        await fn();
+        Views.group();
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+  },
+
+  async messages() {
+    ++renderSeq;
+    const id = Store.getIdentity();
+    if (!id || !id.groupId) {
+      view.innerHTML = '<h1>小組留言</h1><div class="box"><strong>尚未加入小組</strong>' +
+        '<p class="muted">請先到「小組」頁輸入邀請碼加入小組。</p></div>';
+      return;
+    }
+    view.innerHTML = '<h1>小組留言</h1>' +
+      '<p class="muted" style="font-size:13px">' + esc(id.groupName || '我的小組') +
+      '・顯示最新 100 則。留言儲存在教會 Google 試算表，小組成員與試算表管理員可看見；請勿輸入私密敏感資料。</p>' +
+      '<div class="row" style="margin-bottom:8px"><button class="btn ghost" id="msgRefresh">重新整理</button></div>' +
+      '<div id="msgList"><div class="box muted">載入中…</div></div>' +
+      '<div class="box"><textarea id="msgInput" rows="2" style="width:100%;font:inherit;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg)" placeholder="寫給小組的一句話"></textarea>' +
+      '<div class="row" style="justify-content:space-between;margin-top:6px">' +
+      '<span class="muted" id="msgCount" style="font-size:13px">0/500</span>' +
+      '<button class="btn" id="msgSend">送出</button></div></div>';
+
+    const userKey = Store.ensureUserKey();
+
+    async function loadMessages() {
+      const list = document.getElementById('msgList');
+      try {
+        const r = await Gateway.listMessages(id.groupId, userKey);
+        if (!document.getElementById('msgList')) return;
+        if (!r.messages || r.messages.length === 0) {
+          list.innerHTML = '<div class="box muted" style="text-align:center">還沒有留言。寫一句鼓勵，開始今天的彼此陪伴。</div>';
+          return;
+        }
+        list.innerHTML = r.messages.map(m => {
+          const time = new Date(m.createdAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          return '<div class="msg' + (m.mine ? ' mine' : '') + '">' +
+            '<div class="msg-meta"><strong>' + esc(m.displayName) + '</strong><span class="muted">' + time + '</span></div>' +
+            '<div class="msg-body">' + esc(m.body) + '</div></div>';
+        }).join('');
+      } catch (e) {
+        if (document.getElementById('msgList')) {
+          list.innerHTML = '<div class="box"><p class="err">載入失敗：' + esc(e.message) + '</p></div>';
+        }
+      }
+    }
+
+    const input = document.getElementById('msgInput');
+    const counter = document.getElementById('msgCount');
+    input.addEventListener('input', () => {
+      const len = input.value.trim().length;
+      counter.textContent = len + '/500';
+      counter.style.color = len > 500 ? '#c0392b' : '';
+    });
+    document.getElementById('msgRefresh').addEventListener('click', loadMessages);
+    document.getElementById('msgSend').addEventListener('click', async () => {
+      const body = input.value.trim();
+      if (!body) { toast('留言內容不能空白'); return; }
+      if (body.length > 500) { toast('留言最多 500 字'); return; }
+      try {
+        await Gateway.postMessage(id.groupId, userKey, id.displayName || '未命名成員', body);
+        input.value = '';
+        counter.textContent = '0/500';
+        toast('已送出');
+        loadMessages();
+      } catch (e) {
+        toast('送出失敗：' + e.message);
+      }
+    });
+    loadMessages();
+  },
+
+  // ---------- 登入 / 登出 ----------
+  login() {
+    ++renderSeq;
+    const id = Store.getIdentity() || {};
+    const loggedIn = !!(id.hasPairPassword && id.userKey);
+    let html = '<h1>帳號</h1>';
+    if (loggedIn) {
+      html += '<div class="box"><h2>已登入</h2>' +
+        '<p style="font-size:17px;margin:4px 0"><strong>' + esc(id.displayName || '') + '</strong></p>' +
+        '<p class="muted" style="font-size:13px">個人進度會自動備份到雲端，換裝置登入即可還原。</p>' +
+        '<div class="row" style="margin-top:10px"><button class="btn" id="logoutBtn" style="background:#c62828">登出</button>' +
+        '<button class="btn ghost" id="backBtn">返回</button></div></div>';
+    } else {
+      html += '<div class="box"><h2>登入帳號</h2>' +
+        '<div class="row"><input type="text" id="loginName" placeholder="顯示名稱" value="' + esc(id.displayName || '') + '" style="flex:1"></div>' +
+        '<div class="row" style="margin-top:8px"><input id="loginPw" type="password" placeholder="密碼（4 字以上）" style="flex:1"></div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn" id="loginSubmit">登入</button></div>' +
+        '<div id="loginMsg" class="muted" style="font-size:13px;margin-top:8px"></div>' +
+        '<div id="registerBox" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--accent,#2e7d32);border-radius:8px">' +
+        '<p style="margin:0 0 8px;font-size:13px">此名稱尚未註冊。要以這組名稱與密碼<strong>建立新帳號</strong>嗎？此裝置上现有的記錄會自動帶入。</p>' +
+        '<div class="row"><button class="btn" id="registerSubmit">建立新帳號</button></div></div></div>';
+    }
+    view.innerHTML = html;
+
+    const backBtn = document.getElementById('backBtn');
+    if (backBtn) backBtn.addEventListener('click', () => { location.hash = '#/settings'; });
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) logoutBtn.addEventListener('click', () => {
+      if (!confirm('登出後此裝置回到未登入狀態。您的記錄已保存在雲端，下次登入可還原。確定登出？')) return;
+      Store.patchIdentity({
+        userKey: 'web-' + uuid(),
+        displayName: null, groupId: null, groupName: null,
+        hasPairPassword: false, keyAdopted: false, shareReadingProgress: true,
+      });
+      toast('已登出');
+      Views.login();
+    });
+
+    const msg = document.getElementById('loginMsg');
+    const submit = document.getElementById('loginSubmit');
+    if (submit) submit.addEventListener('click', async () => {
+      const name = document.getElementById('loginName').value.trim();
+      const pw = document.getElementById('loginPw').value;
+      if (!name) { msg.textContent = '請填寫顯示名稱'; return; }
+      if (!pw || pw.trim().length < 4) { msg.textContent = '密碼至少 4 個字'; return; }
+      submit.disabled = true;
+      msg.textContent = '登入中…（Apps Script 冷啟動可能需 10–20 秒）';
+      try {
+        const claimed = await Gateway.claimIdentity(name, pw.trim());
+        await adoptLogin(claimed);
+        toast('已登入，雲端記錄已還原');
+        location.hash = '#/today';
+      } catch (e) {
+        if (/尚未註冊/.test(e.message)) {
+          msg.textContent = '';
+          document.getElementById('registerBox').style.display = '';
+        } else {
+          msg.textContent = e.message;
+        }
+      } finally {
+        submit.disabled = false;
+      }
+    });
+    const regSubmit = document.getElementById('registerSubmit');
+    if (regSubmit) regSubmit.addEventListener('click', async () => {
+      const name = document.getElementById('loginName').value.trim();
+      const pw = document.getElementById('loginPw').value.trim();
+      regSubmit.disabled = true;
+      msg.textContent = '建立帳號中…';
+      try {
+        const userKey = Store.ensureUserKey(); // 綁定目前 key——本機進度命名空間不變，無縫銜接
+        await Gateway.registerAccount(userKey, name, pw);
+        Store.patchIdentity({ displayName: name, hasPairPassword: true });
+        Store.resetSynced(); // 讓個人雲端備份取得全部累積記錄
+        await Sync.syncNow().catch(() => {});
+        toast('帳號已建立，記錄已備份');
+        location.hash = '#/today';
+      } catch (e) {
+        msg.textContent = e.message;
+      } finally {
+        regSubmit.disabled = false;
+      }
+    });
+  },
+
+  async settings() {
+    ++renderSeq;
+    const s = Store.getSettings();
+    const id = Store.getIdentity();
+    const tab = state.settingsTab || 'general';
+    let planName = '';
+    if (s.planId) {
+      try { planName = (await Data.loadPlan(s.planId)).name || s.planId; } catch (e) { planName = s.planId; }
+    }
+
+    let html = '<h1>設定</h1>' +
+      '<div class="seg" id="settingsTabSeg" style="margin-bottom:12px">' +
+      '<button data-stab="general" class="' + (tab === 'general' ? 'on' : '') + '">一般</button>' +
+      '<button data-stab="admin" class="' + (tab === 'admin' ? 'on' : '') + '">管理</button></div>';
+
+    if (tab === 'general') {
+      const loggedIn = !!(id && id.hasPairPassword && id.userKey);
+      html += '<div class="box"><h2>帳號</h2>' +
+        (loggedIn
+          ? '<div class="row" style="align-items:center;justify-content:space-between"><span>已登入：<strong>' + esc(id.displayName || '') + '</strong></span><button class="btn ghost" id="gotoLogin">帳號管理</button></div>'
+          : '<div class="row" style="align-items:center;justify-content:space-between"><span class="muted">未登入——記錄僅保存在此裝置</span><button class="btn" id="gotoLogin">登入 / 建立帳號</button></div>') +
+        '</div>' +
+        '<div class="box"><h2>讀經計劃</h2><div class="row" style="align-items:center"><span id="curPlanName">' + esc(planName || '') + '</span><button class="btn ghost" id="changePlan">更換計劃</button></div></div>' +
+        '<div class="box"><h2>外觀</h2><div class="seg" id="themeSeg">' +
+        ['light:淺色', 'dark:深色', 'purple:紫色', 'green:草綠', 'blue:水藍', ':跟隨系統'].map(x => {
+          const [v, label] = x.split(':');
+          return '<button data-t="' + v + '" class="' + ((s.theme || '') === v ? 'on' : '') + '">' + label + '</button>';
+        }).join('') + '</div></div>' +
+        '<div class="box"><h2>有聲聖經播放速度</h2><div class="seg" id="speedSeg">' +
+        [0.75, 1, 1.25, 1.5, 1.75, 2].map(v =>
+          '<button data-s="' + v + '" class="' + ((s.playbackSpeed || 1) === v ? 'on' : '') + '">' + v + 'x</button>'
+        ).join('') + '</div></div>';
+      if (id && id.groupId) {
+        html += '<div class="box"><h2>小組</h2>' +
+          '<div style="font-size:17px;font-weight:600;margin-bottom:8px">' + esc(id.displayName || '未命名成員') + '@' + esc(id.groupName || '我的小組') + '</div>' +
+          '<div class="row"><button class="btn ghost" id="leaveGroupBtn">退出' + esc(id.groupName || '小組') + '（' + esc(id.groupId) + '）</button></div>' +
+          '<div id="leaveConfirmBox" style="display:none;margin-top:10px;padding:10px;border:1px solid #c62828;border-radius:8px">' +
+          '<p style="margin:0 0 6px;font-size:14px"><strong>退出前，請先抄下您的顯示名稱：</strong></p>' +
+          '<div style="font-size:20px;font-weight:700;text-align:center;padding:8px;background:var(--bg);border-radius:6px;user-select:all">' + esc(id.displayName || '') + '</div>' +
+          '<p class="muted" style="font-size:13px;margin:8px 0">退出後您不再計入小組統計；<strong>個人累積進度完整保留</strong>（本機與雲端都不刪除），之後可帶著記錄重新加入本小組或加入其他小組。日後若要重新加入本小組，顯示名稱必須<strong>一模一樣</strong>（含空格、標點）才能還原雲端進度' +
+          ((id && id.hasPairPassword) ? '，並輸入您的<strong>登入密碼</strong>' : '') + '。若您在多台裝置使用同一身份，所有裝置都會一併退出。</p>' +
+          '<div class="row" style="margin-top:8px"><button class="btn" id="confirmLeaveBtn" style="background:#c62828">確定退出小組</button>' +
+          '<button class="btn ghost" id="cancelLeaveBtn">取消</button></div></div></div>';
+      }
+      html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
+        'Web 版 v0.002（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        '音訊：遠東福音會官方串流<br><a href="cors-poc.html">CORS POC 測試頁</a></p></div>';
+    } else {
+      html += '<div class="box"><h2>登入密碼</h2>' +
+        '<p class="muted" style="font-size:13px;margin-top:0">同一人在多台裝置使用（手機＋電腦）時，設定一組只有自己知道的密碼。之後在新裝置加入小組時輸入相同顯示名稱＋此密碼，即可自動還原身份與雲端進度。設定後，別人無法再用您的顯示名稱冒名加入。</p>' +
+        '<div class="row"><input type="password" id="pairPwInput" style="flex:1" placeholder="登入密碼（至少 4 個字）" minlength="4">' +
+        '<button class="btn" id="setPairPw">' + ((id && id.hasPairPassword) ? '修改密碼' : '設定密碼') + '</button></div>' +
+        ((id && id.hasPairPassword) ? '<p class="muted" style="font-size:13px">已設定登入密碼。請牢記，忘記密碼需請管理員在試算表清除後重設。</p>' : '<p class="muted" style="font-size:13px">尚未設定登入密碼。小組成員可在此設定；非成員請用「設定 → 帳號 → 登入 / 建立帳號」。</p>') +
+        '</div>' +
+        '<div class="box"><h2>裝置配對（手動）</h2>' +
+        '<p class="muted" style="font-size:13px;margin-top:0">登入帳號的替代方案：手動讓兩台裝置使用<strong>同一組配對碼</strong>。適合無法設定密碼時使用。</p>' +
+        '<div class="row"><input type="text" id="myUserKey" readonly style="flex:1;font-size:12px" value="' + esc(Store.ensureUserKey()) + '">' +
+        '<button class="btn ghost" id="copyUserKey">複製</button></div>' +
+        '<p class="muted" style="font-size:13px">在第二台裝置貼上第一台裝置的配對碼，<strong>然後再加入小組</strong>：</p>' +
+        '<div class="row"><input type="text" id="pairKeyInput" style="flex:1;font-size:12px" placeholder="貼上另一台裝置的配對碼">' +
+        '<button class="btn" id="applyPairKey">套用</button></div></div>' +
+        '<div class="box"><h2>後端 Endpoint</h2>' +
+        '<input type="url" id="endpointInput" style="width:100%" placeholder="留空使用預設" value="' + esc(s.endpoint || '') + '">' +
+        '<div class="row" style="margin-top:8px"><button class="btn" id="saveEndpoint">儲存</button></div>' +
+        '<p class="muted" style="font-size:13px">其他教會可自訂 Apps Script endpoint 獨立部署</p></div>';
+    }
+    view.innerHTML = html;
+
+    document.getElementById('settingsTabSeg').addEventListener('click', e => {
+      const t = e.target.dataset && e.target.dataset.stab;
+      if (!t) return;
+      state.settingsTab = t;
+      Views.settings();
+    });
+
+    // ---- 一般 tab 事件 ----
+    const gotoLogin = document.getElementById('gotoLogin');
+    if (gotoLogin) gotoLogin.addEventListener('click', () => { location.hash = '#/login'; });
+    const changePlan = document.getElementById('changePlan');
+    if (changePlan) changePlan.addEventListener('click', () => {
+      location.hash = '#/onboarding';
+    });
+    const themeSeg = document.getElementById('themeSeg');
+    if (themeSeg) themeSeg.addEventListener('click', e => {
+      const t = e.target.dataset && e.target.dataset.t;
+      if (t === undefined) return;
+      Store.setSettings({ theme: t || null });
+      applyTheme();
+      Views.settings();
+    });
+    const speedSeg = document.getElementById('speedSeg');
+    if (speedSeg) speedSeg.addEventListener('click', e => {
+      const v = e.target.dataset && e.target.dataset.s;
+      if (!v) return;
+      AudioPlayer.setSpeed(parseFloat(v));
+      toast('播放速度 ' + v + 'x');
+      Views.settings();
+    });
+    const leaveBtn = document.getElementById('leaveGroupBtn');
+    if (leaveBtn) leaveBtn.addEventListener('click', () => {
+      document.getElementById('leaveConfirmBox').style.display = '';
+      leaveBtn.style.display = 'none';
+    });
+    const cancelLeaveBtn = document.getElementById('cancelLeaveBtn');
+    if (cancelLeaveBtn) cancelLeaveBtn.addEventListener('click', () => {
+      document.getElementById('leaveConfirmBox').style.display = 'none';
+      leaveBtn.style.display = '';
+    });
+    const confirmLeaveBtn = document.getElementById('confirmLeaveBtn');
+    if (confirmLeaveBtn) confirmLeaveBtn.addEventListener('click', async () => {
+      confirmLeaveBtn.disabled = true;
+      try {
+        await Gateway.leaveGroup(id.groupId, Store.ensureUserKey());
+      } catch (e) { /* 網路失敗或成員已不存在仍清除本機 */ }
+      Store.patchIdentity({ groupId: null, groupName: null });
+      toast('已退出小組，個人進度完整保留');
+      Views.settings();
+    });
+
+    // ---- 管理 tab 事件 ----
+    const saveEndpoint = document.getElementById('saveEndpoint');
+    if (saveEndpoint) saveEndpoint.addEventListener('click', () => {
+      const v = document.getElementById('endpointInput').value.trim();
+      if (v && !v.startsWith('https://')) { toast('Endpoint 必須是 https URL'); return; }
+      Store.setSettings({ endpoint: v || null });
+      toast('已儲存');
+    });
+    const setPairPw = document.getElementById('setPairPw');
+    if (setPairPw) setPairPw.addEventListener('click', async () => {
+      const pw = document.getElementById('pairPwInput').value.trim();
+      if (pw.length < 4) { toast('登入密碼至少 4 個字'); return; }
+      if (!id.groupId) { toast('非小組成員請改用「登入 / 建立帳號」頁面'); return; }
+      if (!id.displayName) { toast('請先設定顯示名稱'); return; }
+      const btn = document.getElementById('setPairPw');
+      btn.disabled = true;
+      try {
+        await Gateway.setPassword(id.userKey, id.displayName, pw);
+        Store.patchIdentity({ hasPairPassword: true });
+        document.getElementById('pairPwInput').value = '';
+        toast('登入密碼已設定，新裝置加入時輸入相同顯示名稱＋密碼即可還原');
+        Views.settings();
+      } catch (e) {
+        toast('設定失敗：' + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    const copyUserKey = document.getElementById('copyUserKey');
+    if (copyUserKey) copyUserKey.addEventListener('click', async () => {
+      const key = document.getElementById('myUserKey').value;
+      try {
+        await navigator.clipboard.writeText(key);
+        toast('配對碼已複製');
+      } catch (e) {
+        document.getElementById('myUserKey').select();
+        toast('請手動複製（已選取）');
+      }
+    });
+    const applyPairKey = document.getElementById('applyPairKey');
+    if (applyPairKey) applyPairKey.addEventListener('click', async () => {
+      const v = document.getElementById('pairKeyInput').value.trim();
+      if (!v) { toast('請貼上配對碼'); return; }
+      if (v === Store.getIdentity().userKey) { toast('與目前配對碼相同'); return; }
+      if (!confirm('套用後本裝置將與另一台裝置視為同一人，本機進度會與雲端合併。確定套用？')) return;
+      Store.patchIdentity({ userKey: v, keyAdopted: true });
+      document.getElementById('myUserKey').value = v;
+      document.getElementById('pairKeyInput').value = '';
+      // 已加入小組時立即雙向同步，把雲端進度還原回本機
+      if (Store.getIdentity().groupId) {
+        toast('已套用，同步中…');
+        try {
+          const r = await Sync.syncNow();
+          toast('配對完成：還原 ' + (r.merged || 0) + ' 筆、上傳 ' + (r.uploaded || 0) + ' 筆');
+        } catch (e) {
+          toast('已套用，但同步失敗（稍後會自動重試）：' + e.message);
+        }
+      } else {
+        toast('已套用配對碼，請再加入小組');
+      }
+    });
+  },
+  async onboarding() {
+    const seq = ++renderSeq;
+    view.innerHTML = '<h1>選擇讀經計劃</h1><div class="box"><p>載入計劃中…</p></div>';
+    let plans;
+    try {
+      plans = await Data.loadAllPlans();
+      if (seq !== renderSeq) return;
+    } catch (e) {
+      view.innerHTML = '<h1>選擇讀經計劃</h1><div class="box"><p class="err">' + esc(e.message) + '</p></div>';
+      return;
+    }
+    // 2026 測試計劃排在最後
+    plans.sort((a, b) => a.planId === Data.TEST_PLAN_ID ? 1 : b.planId === Data.TEST_PLAN_ID ? -1 : 0);
+    view.innerHTML = '<h1>選擇讀經計劃</h1>' + plans.map(p =>
+      '<div class="box"><h2 style="color:var(--fg);font-size:18px;margin:0 0 4px">' + esc(p.name) + '</h2>' +
+      '<div class="muted" style="font-size:14px">' + p.startDate + '～' + p.endDate + '・共 ' + p.totalDays + ' 天</div>' +
+      '<button class="btn wide" style="margin-top:10px" data-plan="' + p.planId + '">選擇此計劃</button></div>'
+    ).join('');
+    view.querySelectorAll('[data-plan]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Store.setSettings({ planId: btn.dataset.plan, onboardingDone: true });
+        toast('已選擇計劃');
+        location.hash = '#/today';
+      });
+    });
+  },
+};
+
+// ---------- 路由 ----------
+const ROUTES = {
+  'today': Views.today, 'calendar': Views.calendar, 'progress': Views.progress,
+  'group': Views.group, 'messages': Views.messages, 'settings': Views.settings,
+  'onboarding': Views.onboarding, 'login': Views.login,
+};
+
+async function route() {
+  const hash = location.hash.replace(/^#\/?/, '') || 'today';
+  const name = hash.split('/')[0];
+  const fn = ROUTES[name] || Views.today;
+  document.querySelectorAll('.tabbar a').forEach(a => {
+    a.classList.toggle('on', a.dataset.tab === name);
+  });
+  try {
+    await fn();
+  } catch (e) {
+    view.innerHTML = '<div class="box"><p class="err">' + esc(e.message || e) + '</p></div>';
+  }
+  view.focus({ preventScroll: true });
+}
+
+// ---------- 主題 ----------
+function applyTheme() {
+  const t = Store.getSettings().theme;
+  if (t) document.documentElement.dataset.theme = t;
+  else delete document.documentElement.dataset.theme;
+}
+
+// ---------- PWA 安裝 ----------
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').hidden = false;
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').hidden = true;
+});
+
+// ---------- 啟動 ----------
+applyTheme();
+window.addEventListener('hashchange', route);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+route();

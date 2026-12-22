@@ -1,0 +1,5 @@
+# 測試產物與暫存
+*.log
+/tmp
+.DS_Store
+Thumbs.db

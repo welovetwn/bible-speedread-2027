@@ -1,0 +1,2391 @@
+{
+  "planId": "eight_month_2027",
+  "name": "八個月讀完聖經",
+  "year": 2027,
+  "startDate": "2027-01-01",
+  "endDate": "2027-08-26",
+  "totalDays": 238,
+  "sourceVersion": "蘆竹靈糧堂2027聖經速讀.xlsx",
+  "entries": [
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 1,
+      "planDate": "2027-01-01",
+      "readingText": "創1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 6
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 2,
+      "planDate": "2027-01-02",
+      "readingText": "創6-10",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 7
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 3,
+      "planDate": "2027-01-03",
+      "readingText": "創11-15",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 8
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 4,
+      "planDate": "2027-01-04",
+      "readingText": "創16-20",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 9
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 5,
+      "planDate": "2027-01-05",
+      "readingText": "創21-25",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 10
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 6,
+      "planDate": "2027-01-06",
+      "readingText": "創26-30",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 11
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 7,
+      "planDate": "2027-01-07",
+      "readingText": "創31-35",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 12
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 8,
+      "planDate": "2027-01-08",
+      "readingText": "創36-40",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 13
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 9,
+      "planDate": "2027-01-09",
+      "readingText": "創41-45",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 14
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 10,
+      "planDate": "2027-01-10",
+      "readingText": "創46-50",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 15
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 11,
+      "planDate": "2027-01-11",
+      "readingText": "出1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 16
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 12,
+      "planDate": "2027-01-12",
+      "readingText": "出6-10",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 17
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 13,
+      "planDate": "2027-01-13",
+      "readingText": "出11-15",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 18
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 14,
+      "planDate": "2027-01-14",
+      "readingText": "出16-20",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 19
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 15,
+      "planDate": "2027-01-15",
+      "readingText": "出21-25",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 20
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 16,
+      "planDate": "2027-01-16",
+      "readingText": "出26-30",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 21
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 17,
+      "planDate": "2027-01-17",
+      "readingText": "出31-35",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 22
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 18,
+      "planDate": "2027-01-18",
+      "readingText": "出36-40",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 23
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 19,
+      "planDate": "2027-01-19",
+      "readingText": "利1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 24
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 20,
+      "planDate": "2027-01-20",
+      "readingText": "利6-10",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 25
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 21,
+      "planDate": "2027-01-21",
+      "readingText": "利11-15",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 26
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 22,
+      "planDate": "2027-01-22",
+      "readingText": "利16-20",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 27
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 23,
+      "planDate": "2027-01-23",
+      "readingText": "利21-25",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 28
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 24,
+      "planDate": "2027-01-24",
+      "readingText": "利26-民3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 29
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 25,
+      "planDate": "2027-01-25",
+      "readingText": "民4-8",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 30
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 26,
+      "planDate": "2027-01-26",
+      "readingText": "民9-13",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 31
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 27,
+      "planDate": "2027-01-27",
+      "readingText": "民14-18",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 32
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 28,
+      "planDate": "2027-01-28",
+      "readingText": "民19-23",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 33
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 29,
+      "planDate": "2027-01-29",
+      "readingText": "民24-28",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 34
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 30,
+      "planDate": "2027-01-30",
+      "readingText": "民29-33",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 35
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 31,
+      "planDate": "2027-01-31",
+      "readingText": "民34-申2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 36
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 32,
+      "planDate": "2027-02-01",
+      "readingText": "申3-7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 37
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 33,
+      "planDate": "2027-02-02",
+      "readingText": "申8-12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 38
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 34,
+      "planDate": "2027-02-03",
+      "readingText": "申13-17",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 39
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 35,
+      "planDate": "2027-02-04",
+      "readingText": "申18-22",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 40
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 36,
+      "planDate": "2027-02-05",
+      "readingText": "申23-27",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 41
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 37,
+      "planDate": "2027-02-06",
+      "readingText": "申28-32",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 42
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 38,
+      "planDate": "2027-02-07",
+      "readingText": "申33-書3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 43
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 39,
+      "planDate": "2027-02-08",
+      "readingText": "書4-8",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 44
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 40,
+      "planDate": "2027-02-09",
+      "readingText": "書9-13",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 45
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 41,
+      "planDate": "2027-02-10",
+      "readingText": "書14-18",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 46
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 42,
+      "planDate": "2027-02-11",
+      "readingText": "書19-23",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 47
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 43,
+      "planDate": "2027-02-12",
+      "readingText": "書24-士4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 48
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 44,
+      "planDate": "2027-02-13",
+      "readingText": "士5-9",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 49
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 45,
+      "planDate": "2027-02-14",
+      "readingText": "士10-14",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 50
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 46,
+      "planDate": "2027-02-15",
+      "readingText": "士15-19",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 51
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 47,
+      "planDate": "2027-02-16",
+      "readingText": "士20-得3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 52
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 48,
+      "planDate": "2027-02-17",
+      "readingText": "得4-撒上4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 53
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 49,
+      "planDate": "2027-02-18",
+      "readingText": "撒上5-9",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 54
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 50,
+      "planDate": "2027-02-19",
+      "readingText": "撒上10-14",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 55
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 51,
+      "planDate": "2027-02-20",
+      "readingText": "撒上15-19",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 56
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 52,
+      "planDate": "2027-02-21",
+      "readingText": "撒上20-24",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 57
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 53,
+      "planDate": "2027-02-22",
+      "readingText": "撒上25-29",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 58
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 54,
+      "planDate": "2027-02-23",
+      "readingText": "撒上30-撒下3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 59
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 55,
+      "planDate": "2027-02-24",
+      "readingText": "撒下4-8",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 60
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 56,
+      "planDate": "2027-02-25",
+      "readingText": "撒下9-13",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 61
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 57,
+      "planDate": "2027-02-26",
+      "readingText": "撒下14-18",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 62
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 58,
+      "planDate": "2027-02-27",
+      "readingText": "撒下19-23",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 63
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 59,
+      "planDate": "2027-02-28",
+      "readingText": "撒下24-王上4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 64
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 60,
+      "planDate": "2027-03-01",
+      "readingText": "王上5-9",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 65
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 61,
+      "planDate": "2027-03-02",
+      "readingText": "王上10-14",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 66
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 62,
+      "planDate": "2027-03-03",
+      "readingText": "王上15-19",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 67
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 63,
+      "planDate": "2027-03-04",
+      "readingText": "王上20-王下2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 68
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 64,
+      "planDate": "2027-03-05",
+      "readingText": "王下3-7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 69
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 65,
+      "planDate": "2027-03-06",
+      "readingText": "王下8-12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 70
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 66,
+      "planDate": "2027-03-07",
+      "readingText": "王下13-王下17",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 71
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 67,
+      "planDate": "2027-03-08",
+      "readingText": "王下18-王下22",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 72
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 68,
+      "planDate": "2027-03-09",
+      "readingText": "王下23-代上2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 73
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 69,
+      "planDate": "2027-03-10",
+      "readingText": "代上3-代上7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 74
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 70,
+      "planDate": "2027-03-11",
+      "readingText": "代上8-代上12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 75
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 71,
+      "planDate": "2027-03-12",
+      "readingText": "代上13-代上17",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 76
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 72,
+      "planDate": "2027-03-13",
+      "readingText": "代上18-代上22",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 77
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 73,
+      "planDate": "2027-03-14",
+      "readingText": "代上23-代上27",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 78
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 74,
+      "planDate": "2027-03-15",
+      "readingText": "代上28-代下3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 79
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 75,
+      "planDate": "2027-03-16",
+      "readingText": "代下4-代下8",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 80
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 76,
+      "planDate": "2027-03-17",
+      "readingText": "代下9-代下13",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 81
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 77,
+      "planDate": "2027-03-18",
+      "readingText": "代下14-代下18",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 82
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 78,
+      "planDate": "2027-03-19",
+      "readingText": "代下19-代下23",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 83
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 79,
+      "planDate": "2027-03-20",
+      "readingText": "代下24-代下28",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 84
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 80,
+      "planDate": "2027-03-21",
+      "readingText": "代下29-代下33",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 85
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 81,
+      "planDate": "2027-03-22",
+      "readingText": "代下34-拉2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 86
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 82,
+      "planDate": "2027-03-23",
+      "readingText": "拉3-拉7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 87
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 83,
+      "planDate": "2027-03-24",
+      "readingText": "拉8-尼2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 88
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 84,
+      "planDate": "2027-03-25",
+      "readingText": "尼3-尼7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 89
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 85,
+      "planDate": "2027-03-26",
+      "readingText": "尼8-12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 90
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 86,
+      "planDate": "2027-03-27",
+      "readingText": "尼13-斯4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 91
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 87,
+      "planDate": "2027-03-28",
+      "readingText": "斯5-斯9",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 92
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 88,
+      "planDate": "2027-03-29",
+      "readingText": "斯10-伯4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 93
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 89,
+      "planDate": "2027-03-30",
+      "readingText": "伯5-伯9",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 94
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 90,
+      "planDate": "2027-03-31",
+      "readingText": "伯10-伯14",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 95
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 91,
+      "planDate": "2027-04-01",
+      "readingText": "伯15-伯19",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 96
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 92,
+      "planDate": "2027-04-02",
+      "readingText": "伯20-伯24",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 97
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 93,
+      "planDate": "2027-04-03",
+      "readingText": "伯25-伯29",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 98
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 94,
+      "planDate": "2027-04-04",
+      "readingText": "伯30-伯34",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 99
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 95,
+      "planDate": "2027-04-05",
+      "readingText": "伯35-伯39",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 100
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 96,
+      "planDate": "2027-04-06",
+      "readingText": "伯40-詩2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 101
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 97,
+      "planDate": "2027-04-07",
+      "readingText": "詩3-7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 102
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 98,
+      "planDate": "2027-04-08",
+      "readingText": "詩8-12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 103
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 99,
+      "planDate": "2027-04-09",
+      "readingText": "詩13-17",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 104
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 100,
+      "planDate": "2027-04-10",
+      "readingText": "詩18-22",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 105
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 101,
+      "planDate": "2027-04-11",
+      "readingText": "詩23-27",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 106
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 102,
+      "planDate": "2027-04-12",
+      "readingText": "詩28-32",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 107
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 103,
+      "planDate": "2027-04-13",
+      "readingText": "詩33-37",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 108
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 104,
+      "planDate": "2027-04-14",
+      "readingText": "詩38-42",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 109
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 105,
+      "planDate": "2027-04-15",
+      "readingText": "詩43-47",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 110
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 106,
+      "planDate": "2027-04-16",
+      "readingText": "詩48-52",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 111
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 107,
+      "planDate": "2027-04-17",
+      "readingText": "詩53-57",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 112
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 108,
+      "planDate": "2027-04-18",
+      "readingText": "詩58-62",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 113
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 109,
+      "planDate": "2027-04-19",
+      "readingText": "詩63-67",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 114
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 110,
+      "planDate": "2027-04-20",
+      "readingText": "詩68-72",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 115
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 111,
+      "planDate": "2027-04-21",
+      "readingText": "詩73-77",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 116
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 112,
+      "planDate": "2027-04-22",
+      "readingText": "詩78-82",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 117
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 113,
+      "planDate": "2027-04-23",
+      "readingText": "詩83-87",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 118
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 114,
+      "planDate": "2027-04-24",
+      "readingText": "詩88-92",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 119
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 115,
+      "planDate": "2027-04-25",
+      "readingText": "詩93-97",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 120
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 116,
+      "planDate": "2027-04-26",
+      "readingText": "詩98-102",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 121
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 117,
+      "planDate": "2027-04-27",
+      "readingText": "詩103-107",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 122
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 118,
+      "planDate": "2027-04-28",
+      "readingText": "詩108-112",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 123
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 119,
+      "planDate": "2027-04-29",
+      "readingText": "詩113-117",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 124
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 120,
+      "planDate": "2027-04-30",
+      "readingText": "詩118-121",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 6
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 121,
+      "planDate": "2027-05-01",
+      "readingText": "詩122-126",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 7
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 122,
+      "planDate": "2027-05-02",
+      "readingText": "詩127-131",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 8
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 123,
+      "planDate": "2027-05-03",
+      "readingText": "詩132-136",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 9
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 124,
+      "planDate": "2027-05-04",
+      "readingText": "詩137-141",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 10
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 125,
+      "planDate": "2027-05-05",
+      "readingText": "詩142-146",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 11
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 126,
+      "planDate": "2027-05-06",
+      "readingText": "詩147-箴1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 12
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 127,
+      "planDate": "2027-05-07",
+      "readingText": "箴2-6",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 13
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 128,
+      "planDate": "2027-05-08",
+      "readingText": "箴7-11",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 14
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 129,
+      "planDate": "2027-05-09",
+      "readingText": "箴12-16",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 15
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 130,
+      "planDate": "2027-05-10",
+      "readingText": "箴17-21",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 16
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 131,
+      "planDate": "2027-05-11",
+      "readingText": "箴22-26",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 17
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 132,
+      "planDate": "2027-05-12",
+      "readingText": "箴27-31",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 18
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 133,
+      "planDate": "2027-05-13",
+      "readingText": "傳1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 19
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 134,
+      "planDate": "2027-05-14",
+      "readingText": "傳6-10",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 20
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 135,
+      "planDate": "2027-05-15",
+      "readingText": "傳11-歌3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 21
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 136,
+      "planDate": "2027-05-16",
+      "readingText": "歌4-歌8",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 22
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 137,
+      "planDate": "2027-05-17",
+      "readingText": "賽1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 23
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 138,
+      "planDate": "2027-05-18",
+      "readingText": "賽6-10",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 24
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 139,
+      "planDate": "2027-05-19",
+      "readingText": "賽11-15",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 25
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 140,
+      "planDate": "2027-05-20",
+      "readingText": "賽16-20",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 26
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 141,
+      "planDate": "2027-05-21",
+      "readingText": "賽21-25",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 27
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 142,
+      "planDate": "2027-05-22",
+      "readingText": "賽26-30",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 28
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 143,
+      "planDate": "2027-05-23",
+      "readingText": "賽31-35",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 29
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 144,
+      "planDate": "2027-05-24",
+      "readingText": "賽36-40",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 30
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 145,
+      "planDate": "2027-05-25",
+      "readingText": "賽41-45",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 31
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 146,
+      "planDate": "2027-05-26",
+      "readingText": "賽46-50",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 32
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 147,
+      "planDate": "2027-05-27",
+      "readingText": "賽51-55",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 33
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 148,
+      "planDate": "2027-05-28",
+      "readingText": "賽56-60",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 34
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 149,
+      "planDate": "2027-05-29",
+      "readingText": "賽61-65",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 35
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 150,
+      "planDate": "2027-05-30",
+      "readingText": "賽66-耶4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 36
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 151,
+      "planDate": "2027-05-31",
+      "readingText": "耶5-9",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 37
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 152,
+      "planDate": "2027-06-01",
+      "readingText": "耶10-14",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 38
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 153,
+      "planDate": "2027-06-02",
+      "readingText": "耶15-19",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 39
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 154,
+      "planDate": "2027-06-03",
+      "readingText": "耶20-24",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 40
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 155,
+      "planDate": "2027-06-04",
+      "readingText": "耶25-29",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 41
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 156,
+      "planDate": "2027-06-05",
+      "readingText": "耶30-34",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 42
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 157,
+      "planDate": "2027-06-06",
+      "readingText": "耶35-39",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 43
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 158,
+      "planDate": "2027-06-07",
+      "readingText": "耶40-44",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 44
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 159,
+      "planDate": "2027-06-08",
+      "readingText": "耶45-49",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 45
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 160,
+      "planDate": "2027-06-09",
+      "readingText": "耶50-哀2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 46
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 161,
+      "planDate": "2027-06-10",
+      "readingText": "哀3-結2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 47
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 162,
+      "planDate": "2027-06-11",
+      "readingText": "結3-結7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 48
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 163,
+      "planDate": "2027-06-12",
+      "readingText": "結8-12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 49
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 164,
+      "planDate": "2027-06-13",
+      "readingText": "結13-17",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 50
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 165,
+      "planDate": "2027-06-14",
+      "readingText": "結18-22",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 51
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 166,
+      "planDate": "2027-06-15",
+      "readingText": "結23-27",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 52
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 167,
+      "planDate": "2027-06-16",
+      "readingText": "結28-32",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 53
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 168,
+      "planDate": "2027-06-17",
+      "readingText": "結33-37",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 54
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 169,
+      "planDate": "2027-06-18",
+      "readingText": "結38-42",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 55
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 170,
+      "planDate": "2027-06-19",
+      "readingText": "結43-47",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 56
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 171,
+      "planDate": "2027-06-20",
+      "readingText": "結48-但4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 57
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 172,
+      "planDate": "2027-06-21",
+      "readingText": "但5-9",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 58
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 173,
+      "planDate": "2027-06-22",
+      "readingText": "但10-何2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 59
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 174,
+      "planDate": "2027-06-23",
+      "readingText": "何3-何7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 60
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 175,
+      "planDate": "2027-06-24",
+      "readingText": "何8-何12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 61
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 176,
+      "planDate": "2027-06-25",
+      "readingText": "何13-珥3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 62
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 177,
+      "planDate": "2027-06-26",
+      "readingText": "摩1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 63
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 178,
+      "planDate": "2027-06-27",
+      "readingText": "摩6-俄1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 64
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 179,
+      "planDate": "2027-06-28",
+      "readingText": "拿1-彌1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 65
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 180,
+      "planDate": "2027-06-29",
+      "readingText": "彌2-彌6",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 66
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 181,
+      "planDate": "2027-06-30",
+      "readingText": "彌7-哈1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 67
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 182,
+      "planDate": "2027-07-01",
+      "readingText": "哈2-番3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 68
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 183,
+      "planDate": "2027-07-02",
+      "readingText": "該1-亞3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 69
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 184,
+      "planDate": "2027-07-03",
+      "readingText": "亞4-亞8",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 70
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 185,
+      "planDate": "2027-07-04",
+      "readingText": "亞9-亞13",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 71
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 186,
+      "planDate": "2027-07-05",
+      "readingText": "亞14-瑪4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 72
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 187,
+      "planDate": "2027-07-06",
+      "readingText": "太1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 73
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 188,
+      "planDate": "2027-07-07",
+      "readingText": "太6-10",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 74
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 189,
+      "planDate": "2027-07-08",
+      "readingText": "太11-15",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 75
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 190,
+      "planDate": "2027-07-09",
+      "readingText": "太16-20",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 76
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 191,
+      "planDate": "2027-07-10",
+      "readingText": "太21-25",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 77
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 192,
+      "planDate": "2027-07-11",
+      "readingText": "太26-可2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 78
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 193,
+      "planDate": "2027-07-12",
+      "readingText": "可3-7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 79
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 194,
+      "planDate": "2027-07-13",
+      "readingText": "可8-12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 80
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 195,
+      "planDate": "2027-07-14",
+      "readingText": "可13-路1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 81
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 196,
+      "planDate": "2027-07-15",
+      "readingText": "路2-6",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 82
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 197,
+      "planDate": "2027-07-16",
+      "readingText": "路7-11",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 83
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 198,
+      "planDate": "2027-07-17",
+      "readingText": "路12-16",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 84
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 199,
+      "planDate": "2027-07-18",
+      "readingText": "路17-21",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 85
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 200,
+      "planDate": "2027-07-19",
+      "readingText": "路22-約2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 86
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 201,
+      "planDate": "2027-07-20",
+      "readingText": "約3-7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 87
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 202,
+      "planDate": "2027-07-21",
+      "readingText": "約8-12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 88
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 203,
+      "planDate": "2027-07-22",
+      "readingText": "約13-17",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 89
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 204,
+      "planDate": "2027-07-23",
+      "readingText": "約18-徒1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 90
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 205,
+      "planDate": "2027-07-24",
+      "readingText": "徒2-6",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 91
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 206,
+      "planDate": "2027-07-25",
+      "readingText": "徒7-11",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 92
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 207,
+      "planDate": "2027-07-26",
+      "readingText": "徒12-16",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 93
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 208,
+      "planDate": "2027-07-27",
+      "readingText": "徒17-21",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 94
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 209,
+      "planDate": "2027-07-28",
+      "readingText": "徒22-26",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 95
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 210,
+      "planDate": "2027-07-29",
+      "readingText": "徒27-羅3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 96
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 211,
+      "planDate": "2027-07-30",
+      "readingText": "羅4-8",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 97
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 212,
+      "planDate": "2027-07-31",
+      "readingText": "羅9-13",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 98
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 213,
+      "planDate": "2027-08-01",
+      "readingText": "羅14-林前2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 99
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 214,
+      "planDate": "2027-08-02",
+      "readingText": "林前3-林前7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 100
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 215,
+      "planDate": "2027-08-03",
+      "readingText": "林前8-林前12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 101
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 216,
+      "planDate": "2027-08-04",
+      "readingText": "林前13-林後1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 102
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 217,
+      "planDate": "2027-08-05",
+      "readingText": "林後2-林後6",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 103
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 218,
+      "planDate": "2027-08-06",
+      "readingText": "林後7-林後11",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 104
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 219,
+      "planDate": "2027-08-07",
+      "readingText": "林後12-加3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 105
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 220,
+      "planDate": "2027-08-08",
+      "readingText": "加4-弗2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 106
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 221,
+      "planDate": "2027-08-09",
+      "readingText": "弗3-腓1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 107
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 222,
+      "planDate": "2027-08-10",
+      "readingText": "腓2-西2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 108
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 223,
+      "planDate": "2027-08-11",
+      "readingText": "西3-帖前3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 109
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 224,
+      "planDate": "2027-08-12",
+      "readingText": "帖前4-帖後3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 110
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 225,
+      "planDate": "2027-08-13",
+      "readingText": "提前1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 111
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 226,
+      "planDate": "2027-08-14",
+      "readingText": "提前6-提後4",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 112
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 227,
+      "planDate": "2027-08-15",
+      "readingText": "多1-來1",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 113
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 228,
+      "planDate": "2027-08-16",
+      "readingText": "來2-6",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 114
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 229,
+      "planDate": "2027-08-17",
+      "readingText": "來7-11",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 115
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 230,
+      "planDate": "2027-08-18",
+      "readingText": "來12-雅3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 116
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 231,
+      "planDate": "2027-08-19",
+      "readingText": "雅4-彼前3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 117
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 232,
+      "planDate": "2027-08-20",
+      "readingText": "彼前4-彼後3",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 118
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 233,
+      "planDate": "2027-08-21",
+      "readingText": "約壹1-5",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 119
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 234,
+      "planDate": "2027-08-22",
+      "readingText": "約貳1-啟2",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 120
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 235,
+      "planDate": "2027-08-23",
+      "readingText": "啟3-7",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 121
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 236,
+      "planDate": "2027-08-24",
+      "readingText": "啟8-12",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 122
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 237,
+      "planDate": "2027-08-25",
+      "readingText": "啟13-17",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 123
+    },
+    {
+      "planId": "eight_month_2027",
+      "dayNumber": 238,
+      "planDate": "2027-08-26",
+      "readingText": "啟18-22",
+      "chapterCount": null,
+      "note": null,
+      "sourceSheet": "8個月讀完聖經",
+      "sourceRow": 124
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "2027 全年聖經速讀",
+  "short_name": "聖經速讀",
+  "description": "蘆竹靈糧堂 2027 全年聖經速讀：讀經進度追蹤、小組同步、有聲聖經",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#7a3b1e",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

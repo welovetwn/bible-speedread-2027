@@ -1,0 +1,109 @@
+/* SheetGateway：Apps Script 後端存取。
+   POC 驗證結論：simple request（text/plain）可跨域讀寫，不觸發 preflight。 */
+'use strict';
+
+const Gateway = {
+  DEFAULT_ENDPOINT: 'https://script.google.com/macros/s/AKfycbxIShYt8RsG3fhwwaXGwsDzDTSzZP77jDrabbIlyIMkNWTOAztPE0EFCls06dSo2bd5Fw/exec',
+  TIMEOUT_MS: 30000, // Apps Script 冷啟動可能 10–20 秒
+
+  endpoint() {
+    return Store.getSettings().endpoint || Gateway.DEFAULT_ENDPOINT;
+  },
+
+  async call(action, params) {
+    const payload = Object.assign({ action }, params || {});
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Gateway.TIMEOUT_MS);
+    let res;
+    try {
+      res = await fetch(Gateway.endpoint(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+        signal: controller.signal,
+      });
+    } catch (e) {
+      throw new Error(e.name === 'AbortError' ? '連線逾時，請稍後再試' : '網路連線失敗');
+    } finally {
+      clearTimeout(timer);
+    }
+    let json;
+    try {
+      json = await res.json();
+    } catch (e) {
+      throw new Error('後端回應格式錯誤（HTTP ' + res.status + '）');
+    }
+    if (!json.ok) {
+      const errMsg = String(json.error || '後端錯誤');
+      // 成員資格已不存在（例如在另一台裝置退出了小組）：
+      // 這不是錯誤狀態，而是身份事實——自動清除本機小組狀態，
+      // 之後所有小組操作自然停止，不再反覆跳出錯誤訊息
+      if (/member not found|group not found/i.test(errMsg)) {
+        const id = Store.getIdentity();
+        if (id && id.groupId) {
+          const name = id.groupName || id.groupId;
+          Store.patchIdentity({ groupId: null, groupName: null });
+          if (typeof toast === 'function') toast('您已退出「' + name + '」小組，個人進度仍完整保留');
+          if (typeof location !== 'undefined' && location.hash.indexOf('group') >= 0) location.hash = '#/settings';
+        }
+        throw new Error('已不是小組成員');
+      }
+      throw new Error(errMsg);
+    }
+    return json;
+  },
+
+  // 對應 Android SheetGateway 的 API 面
+  createGroup(groupName, userKey, displayName) {
+    return Gateway.call('createGroup', { groupName, userKey, displayName });
+  },
+  joinGroup(groupId, userKey, displayName) {
+    return Gateway.call('joinGroup', { groupId, userKey, displayName });
+  },
+  setPassword(userKey, displayName, password) {
+    return Gateway.call('setPassword', { userKey, displayName, password });
+  },
+  claimIdentity(displayName, password) {
+    return Gateway.call('claimIdentity', { displayName, password });
+  },
+  leaveGroup(groupId, userKey) {
+    return Gateway.call('leaveGroup', { groupId, userKey });
+  },
+  setShare(groupId, userKey, share) {
+    return Gateway.call('setShare', { groupId, userKey, shareReadingProgress: share });
+  },
+  // records: [{ planId, planDate, status: 'COMPLETED'|'NOT_COMPLETED', updatedAt }]
+  syncProgress(groupId, userKey, displayName, records) {
+    return Gateway.call('syncProgress', { groupId, userKey, displayName, records });
+  },
+  myProgress(groupId, userKey) {
+    return Gateway.call('myProgress', { groupId, userKey });
+  },
+  groupInfo(groupId, userKey) {
+    return Gateway.call('groupInfo', { groupId, userKey });
+  },
+  groupStats(groupId, userKey, planId, planDate) {
+    return Gateway.call('groupStats', { groupId, userKey, planId, planDate });
+  },
+  groupProgress(groupId, userKey, planId) {
+    return Gateway.call('groupProgress', { groupId, userKey, planId });
+  },
+  postMessage(groupId, userKey, displayName, body) {
+    return Gateway.call('postMessage', { groupId, userKey, displayName, body });
+  },
+  listMessages(groupId, userKey) {
+    return Gateway.call('listMessages', { groupId, userKey });
+  },
+
+  // ---- 個人帳號 ----
+  registerAccount(userKey, displayName, password) {
+    return Gateway.call('registerAccount', { userKey, displayName, password });
+  },
+  syncPersonalProgress(userKey, records) {
+    return Gateway.call('syncPersonalProgress', { userKey, records });
+  },
+  myPersonalProgress(userKey) {
+    return Gateway.call('myPersonalProgress', { userKey });
+  },
+};

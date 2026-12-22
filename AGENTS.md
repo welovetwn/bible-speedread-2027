@@ -1,0 +1,65 @@
+# 2027 全年聖經速讀 Web 版
+
+移植自 Android 版（`D:\try\1218`），純 vanilla JS PWA，無建置工具。
+
+## 驗證指令
+
+- 本地測試：`npx serve -l 8321 .` 後開 `http://localhost:8321`
+- 語法檢查：`node --check app.js`（對各 js 檔分別執行）
+- 解析器驗證：node 載入 parser.js 對 `data/plans/*.json` 全部条目 parse，應 0 失敗
+- 音訊 URL 重建：`node tools/resolve-audio.mjs`（約 5 分鐘，輸出 `data/audio_mp3_map.json`）
+
+## 重要原則
+
+- 讀經計劃 JSON 複製自 Android repo `app/src/main/assets/reading_plans/`，不得手改；Excel 是唯一基準來源。
+- 經文為 1919 繁體和合本 public domain，不得改寫。
+- 音訊只串流遠東福音會官方 MP3；`audio_mp3_map.json` 只存 URL 指標（建置期預解析，因 feearadio.net 無 CORS 標頭，瀏覽器無法 runtime 爬章節頁）。音訊不下載、不快取（sw.js 刻意排除跨域請求）。
+- 後端 Apps Script 呼叫一律用 simple request（`Content-Type: text/plain`）避免 preflight；已 POC 驗證可行。
+- 狀態碼轉換：本機 `done`/`not_completed` ↔ 雲端 `COMPLETED`/`NOT_COMPLETED`（sync.js）。
+- 已知限制：清除回報只作用於本機（後端無刪除 API）；iOS 鎖屏後連續播放會中斷（平台限制）。
+
+## CSP 設定（index.html meta）
+
+- `script-src 'self'`：任何 inline/外部注入腳本都會被擋；修改時不得加入 inline script
+- `connect-src` 僅開放 script.google.com / script.googleusercontent.com（Apps Script redirect 鏈需要兩者）
+- `media-src` 需同時含 www.feearadio.net 與 media.feearadio.net（MP3 請求會 302 到 media 子網域）
+- `style-src` 含 'unsafe-inline' 是因為大量動態產生的 inline style 屬性；script 層面無此例外
+- GitHub Pages 無法設自訂 HTTP header，CSP 只能放 meta（frame-ancestors 在 meta 無效，如需要靠其他層面補）
+
+## 多裝置身份（重要）
+
+- 後端 relink 設計假設「一人一台裝置」：同 displayName 加入會觸發進度搬移並刪除舊 userKey 成員列。
+- 同時多裝置使用必須在「設定 → 裝置配對」讓兩台裝置共用同一 userKey，**且在加入小組前完成配對**。
+- 若已發生 member not found：選一台當主要裝置，複製其配對碼到另一台，重新加入小組即可修復（進度已在雲端，不會遺失）。
+
+# 配對密碼身份制（2026-12 新增）
+
+- 後端 `RegisteredUsers` sheet：userKey | displayName | passwordHash | salt | createdAt | updatedAt
+- `setPassword`：須為至少一小組成員；密碼 4–100 字，SHA-256+salt 雜湊儲存，不明文
+- `claimIdentity`：displayName+密碼驗證通過回傳原始 userKey（多裝置還原用）
+- `joinGroup` 回 `requirePassword:true` 表示該 displayName 已設密碼且 userKey 不符，前端須導向密碼輸入流程
+- 設計重點：一旦設定密碼，displayName 自動搬移（relink）對該身份失效——密碼是唯一接管凭证
+- 未設密碼的舊用戶沿用 legacy relink（遷移期行為）
+- 忘記密碼無自助重置：管理員在試算表刪除該列 passwordHash/salt 後由用戶重設
+- 部署注意：更新 Code.gs 後須在 Apps Script 編輯器手動執行一次 `setupSheets()` 建立 RegisteredUsers sheet
+
+# 加入/退出小組狀態機（2026-12-22 定版）
+
+## 裝置類型
+- 原始裝置：本機自行產生 userKey（identity.keyAdopted 為 false/undefined）
+- 借用裝置：userKey 由密碼 claim 或手動配對而來（keyAdopted=true），與原始裝置共用雲端身份
+
+## 加入路徑
+1. 新名稱 → 直接建立成員
+2. 同名無密碼 → legacy 搬移（過渡期；設密碼後失效）
+3. 同名有密碼 → requirePassword → claimIdentity 驗證 → 採用原 key → 以原 key 加入
+4. 退出過的人重新加入 → 認領同名孤兒進度列（adoptOrphanedProgress_）
+
+## 退出語意（關鍵設計）
+- 原始裝置：真正退出——後端刪成員列，**雲端進度保留**（leaveGroup 不刪 SharedProgress）
+- 借用裝置：**預設僅本機斷開**（不呼叫後端，其他裝置不受影響）；勾選「真的退出」才刪雲端身份
+- RegisteredUsers（密碼註冊）永不隨退出刪除 → claim 全循環可用
+
+## 測試
+- 後端矩陣：node tools/test-join-leave-matrix.cjs（25 項）
+- 前端三分支已於瀏覽器驗證

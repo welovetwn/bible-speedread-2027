@@ -1,0 +1,3661 @@
+{
+  "planId": "annual_2027",
+  "name": "一年讀完聖經",
+  "year": 2027,
+  "startDate": "2027-01-01",
+  "endDate": "2027-12-31",
+  "totalDays": 365,
+  "sourceVersion": "蘆竹靈糧堂2027聖經速讀.xlsx",
+  "entries": [
+    {
+      "planId": "annual_2027",
+      "dayNumber": 1,
+      "planDate": "2027-01-01",
+      "readingText": "創世記1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 3
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 2,
+      "planDate": "2027-01-02",
+      "readingText": "創世記5-9章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 4
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 3,
+      "planDate": "2027-01-03",
+      "readingText": "創世記10-13章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 5
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 4,
+      "planDate": "2027-01-04",
+      "readingText": "創世記14-17章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 6
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 5,
+      "planDate": "2027-01-05",
+      "readingText": "創世記18-20章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 7
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 6,
+      "planDate": "2027-01-06",
+      "readingText": "創世記21-23章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 8
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 7,
+      "planDate": "2027-01-07",
+      "readingText": "創世記24-25章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 9
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 8,
+      "planDate": "2027-01-08",
+      "readingText": "創世記26-27章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 10
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 9,
+      "planDate": "2027-01-09",
+      "readingText": "創世記28-30章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 11
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 10,
+      "planDate": "2027-01-10",
+      "readingText": "創世記31-32章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 12
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 11,
+      "planDate": "2027-01-11",
+      "readingText": "創世記33-35章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 13
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 12,
+      "planDate": "2027-01-12",
+      "readingText": "創世記36-37章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 14
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 13,
+      "planDate": "2027-01-13",
+      "readingText": "創世記38-40章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 15
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 14,
+      "planDate": "2027-01-14",
+      "readingText": "創世記41-42章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 16
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 15,
+      "planDate": "2027-01-15",
+      "readingText": "創世記43-44章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 17
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 16,
+      "planDate": "2027-01-16",
+      "readingText": "創世記45-47章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 18
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 17,
+      "planDate": "2027-01-17",
+      "readingText": "創世記48-50章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 19
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 18,
+      "planDate": "2027-01-18",
+      "readingText": "出埃及記1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 20
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 19,
+      "planDate": "2027-01-19",
+      "readingText": "出埃及記4-6章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 21
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 20,
+      "planDate": "2027-01-20",
+      "readingText": "出埃及記7-9章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 22
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 21,
+      "planDate": "2027-01-21",
+      "readingText": "出埃及記10-12章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 23
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 22,
+      "planDate": "2027-01-22",
+      "readingText": "出埃及記13-15章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 24
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 23,
+      "planDate": "2027-01-23",
+      "readingText": "出埃及記16-18章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 25
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 24,
+      "planDate": "2027-01-24",
+      "readingText": "出埃及記19-21章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 26
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 25,
+      "planDate": "2027-01-25",
+      "readingText": "出埃及記22-24章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 27
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 26,
+      "planDate": "2027-01-26",
+      "readingText": "出埃及記25-27章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 28
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 27,
+      "planDate": "2027-01-27",
+      "readingText": "出埃及記28-29章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 29
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 28,
+      "planDate": "2027-01-28",
+      "readingText": "出埃及記30-32章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 30
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 29,
+      "planDate": "2027-01-29",
+      "readingText": "出埃及記33-34章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 31
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 30,
+      "planDate": "2027-01-30",
+      "readingText": "出埃及記35-37章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 32
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 31,
+      "planDate": "2027-01-31",
+      "readingText": "出埃及記38-40章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 33
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 32,
+      "planDate": "2027-02-01",
+      "readingText": "利未記1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 34
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 33,
+      "planDate": "2027-02-02",
+      "readingText": "利未記5-7章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 35
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 34,
+      "planDate": "2027-02-03",
+      "readingText": "利未記8-10章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 36
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 35,
+      "planDate": "2027-02-04",
+      "readingText": "利未記11-13章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 37
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 36,
+      "planDate": "2027-02-05",
+      "readingText": "利未記14-15章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 38
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 37,
+      "planDate": "2027-02-06",
+      "readingText": "利未記16-18章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 39
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 38,
+      "planDate": "2027-02-07",
+      "readingText": "利未記19-21章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 40
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 39,
+      "planDate": "2027-02-08",
+      "readingText": "利未記22-23章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 41
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 40,
+      "planDate": "2027-02-09",
+      "readingText": "利未記24-25章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 42
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 41,
+      "planDate": "2027-02-10",
+      "readingText": "利未記26-27章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 43
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 42,
+      "planDate": "2027-02-11",
+      "readingText": "民數記1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 44
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 43,
+      "planDate": "2027-02-12",
+      "readingText": "民數記4-6章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 45
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 44,
+      "planDate": "2027-02-13",
+      "readingText": "民數記7章",
+      "chapterCount": 1,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 46
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 45,
+      "planDate": "2027-02-14",
+      "readingText": "民數記8-10章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 47
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 46,
+      "planDate": "2027-02-15",
+      "readingText": "民數記11-13章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 48
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 47,
+      "planDate": "2027-02-16",
+      "readingText": "民數記14-15章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 49
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 48,
+      "planDate": "2027-02-17",
+      "readingText": "民數記16-17章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 50
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 49,
+      "planDate": "2027-02-18",
+      "readingText": "民數記18-20章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 51
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 50,
+      "planDate": "2027-02-19",
+      "readingText": "民數記21-22章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 52
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 51,
+      "planDate": "2027-02-20",
+      "readingText": "民數記23-25章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 53
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 52,
+      "planDate": "2027-02-21",
+      "readingText": "民數記26-27章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 54
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 53,
+      "planDate": "2027-02-22",
+      "readingText": "民數記28-30章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 55
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 54,
+      "planDate": "2027-02-23",
+      "readingText": "民數記31-32章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 56
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 55,
+      "planDate": "2027-02-24",
+      "readingText": "民數記33-36章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 57
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 56,
+      "planDate": "2027-02-25",
+      "readingText": "申命記1-2章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 58
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 57,
+      "planDate": "2027-02-26",
+      "readingText": "申命記3-4章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 59
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 58,
+      "planDate": "2027-02-27",
+      "readingText": "申命記5-7章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 60
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 59,
+      "planDate": "2027-02-28",
+      "readingText": "申命記8-10章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 61
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 60,
+      "planDate": "2027-03-01",
+      "readingText": "申命記11-12章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 62
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 61,
+      "planDate": "2027-03-02",
+      "readingText": "申命記13-15章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 63
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 62,
+      "planDate": "2027-03-03",
+      "readingText": "申命記16-19章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 64
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 63,
+      "planDate": "2027-03-04",
+      "readingText": "申命記20-22章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 65
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 64,
+      "planDate": "2027-03-05",
+      "readingText": "申命記23-26章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 66
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 65,
+      "planDate": "2027-03-06",
+      "readingText": "申命記27-28章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 67
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 66,
+      "planDate": "2027-03-07",
+      "readingText": "申命記29-31章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 68
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 67,
+      "planDate": "2027-03-08",
+      "readingText": "申命記32-34章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 69
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 68,
+      "planDate": "2027-03-09",
+      "readingText": "約書亞記1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 70
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 69,
+      "planDate": "2027-03-10",
+      "readingText": "約書亞記4-6章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 71
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 70,
+      "planDate": "2027-03-11",
+      "readingText": "約書亞記7-8章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 72
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 71,
+      "planDate": "2027-03-12",
+      "readingText": "約書亞記9-10章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 73
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 72,
+      "planDate": "2027-03-13",
+      "readingText": "約書亞記11-13章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 74
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 73,
+      "planDate": "2027-03-14",
+      "readingText": "約書亞記14-17章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 75
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 74,
+      "planDate": "2027-03-15",
+      "readingText": "約書亞記18-20章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 76
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 75,
+      "planDate": "2027-03-16",
+      "readingText": "約書亞記21-22章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 77
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 76,
+      "planDate": "2027-03-17",
+      "readingText": "約書亞記23-24章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 78
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 77,
+      "planDate": "2027-03-18",
+      "readingText": "士師記1-2章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 79
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 78,
+      "planDate": "2027-03-19",
+      "readingText": "士師記3-4章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 80
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 79,
+      "planDate": "2027-03-20",
+      "readingText": "士師記5-6章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 81
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 80,
+      "planDate": "2027-03-21",
+      "readingText": "士師記7-8章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 82
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 81,
+      "planDate": "2027-03-22",
+      "readingText": "士師記9-10章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 83
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 82,
+      "planDate": "2027-03-23",
+      "readingText": "士師記11-13章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 84
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 83,
+      "planDate": "2027-03-24",
+      "readingText": "士師記14-16章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 85
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 84,
+      "planDate": "2027-03-25",
+      "readingText": "士師記17-19章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 86
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 85,
+      "planDate": "2027-03-26",
+      "readingText": "士師記20-21章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 87
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 86,
+      "planDate": "2027-03-27",
+      "readingText": "路得記1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 88
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 87,
+      "planDate": "2027-03-28",
+      "readingText": "撒母耳記上1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 89
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 88,
+      "planDate": "2027-03-29",
+      "readingText": "撒母耳記上4-6章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 90
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 89,
+      "planDate": "2027-03-30",
+      "readingText": "撒母耳記上7-9章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 91
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 90,
+      "planDate": "2027-03-31",
+      "readingText": "撒母耳記上10-12章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 92
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 91,
+      "planDate": "2027-04-01",
+      "readingText": "撒母耳記上13-14章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 93
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 92,
+      "planDate": "2027-04-02",
+      "readingText": "撒母耳記上15-16章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 94
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 93,
+      "planDate": "2027-04-03",
+      "readingText": "撒母耳記上17-18章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 95
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 94,
+      "planDate": "2027-04-04",
+      "readingText": "撒母耳記上19-21章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 96
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 95,
+      "planDate": "2027-04-05",
+      "readingText": "撒母耳記上22-24章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 97
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 96,
+      "planDate": "2027-04-06",
+      "readingText": "撒母耳記上25-27章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 98
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 97,
+      "planDate": "2027-04-07",
+      "readingText": "撒母耳記上28-31章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 99
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 98,
+      "planDate": "2027-04-08",
+      "readingText": "撒母耳記下1-2章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 100
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 99,
+      "planDate": "2027-04-09",
+      "readingText": "撒母耳記下3-5章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 101
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 100,
+      "planDate": "2027-04-10",
+      "readingText": "撒母耳記下6-9章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 102
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 101,
+      "planDate": "2027-04-11",
+      "readingText": "撒母耳記下10-12章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 103
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 102,
+      "planDate": "2027-04-12",
+      "readingText": "撒母耳記下13-14章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 104
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 103,
+      "planDate": "2027-04-13",
+      "readingText": "撒母耳記下15-16章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 105
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 104,
+      "planDate": "2027-04-14",
+      "readingText": "撒母耳記下17-18章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 106
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 105,
+      "planDate": "2027-04-15",
+      "readingText": "撒母耳記下19-20章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 107
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 106,
+      "planDate": "2027-04-16",
+      "readingText": "撒母耳記下21-22章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 108
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 107,
+      "planDate": "2027-04-17",
+      "readingText": "撒母耳記下23-24章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 109
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 108,
+      "planDate": "2027-04-18",
+      "readingText": "列王紀上1-2章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 110
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 109,
+      "planDate": "2027-04-19",
+      "readingText": "列王紀上3-5章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 111
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 110,
+      "planDate": "2027-04-20",
+      "readingText": "列王紀上6-7章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 112
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 111,
+      "planDate": "2027-04-21",
+      "readingText": "列王紀上8章",
+      "chapterCount": 1,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 113
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 112,
+      "planDate": "2027-04-22",
+      "readingText": "列王紀上9-10章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 114
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 113,
+      "planDate": "2027-04-23",
+      "readingText": "列王紀上11-12章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 115
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 114,
+      "planDate": "2027-04-24",
+      "readingText": "列王紀上13-14章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 116
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 115,
+      "planDate": "2027-04-25",
+      "readingText": "列王紀上15-16章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 117
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 116,
+      "planDate": "2027-04-26",
+      "readingText": "列王紀上17-18章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 118
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 117,
+      "planDate": "2027-04-27",
+      "readingText": "列王紀上19-20章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 119
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 118,
+      "planDate": "2027-04-28",
+      "readingText": "列王紀上21-22章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 120
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 119,
+      "planDate": "2027-04-29",
+      "readingText": "列王紀下1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 121
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 120,
+      "planDate": "2027-04-30",
+      "readingText": "列王紀下4-5章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 122
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 121,
+      "planDate": "2027-05-01",
+      "readingText": "列王紀下6-8章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 123
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 122,
+      "planDate": "2027-05-02",
+      "readingText": "列王紀下9-10章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 124
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 123,
+      "planDate": "2027-05-03",
+      "readingText": "列王紀下11-13章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 125
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 124,
+      "planDate": "2027-05-04",
+      "readingText": "列王紀下14-15章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 126
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 125,
+      "planDate": "2027-05-05",
+      "readingText": "列王紀下16-17章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 127
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 126,
+      "planDate": "2027-05-06",
+      "readingText": "列王紀下18-19章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 128
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 127,
+      "planDate": "2027-05-07",
+      "readingText": "列王紀下20-22章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 129
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 128,
+      "planDate": "2027-05-08",
+      "readingText": "列王紀下23-25章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 130
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 129,
+      "planDate": "2027-05-09",
+      "readingText": "歷代志上1-2章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 131
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 130,
+      "planDate": "2027-05-10",
+      "readingText": "歷代志上3-5章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 132
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 131,
+      "planDate": "2027-05-11",
+      "readingText": "歷代志上6-7章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 133
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 132,
+      "planDate": "2027-05-12",
+      "readingText": "歷代志上8-10章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 134
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 133,
+      "planDate": "2027-05-13",
+      "readingText": "歷代志上11-12章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 135
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 134,
+      "planDate": "2027-05-14",
+      "readingText": "歷代志上13-16章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 136
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 135,
+      "planDate": "2027-05-15",
+      "readingText": "歷代志上17-20章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 137
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 136,
+      "planDate": "2027-05-16",
+      "readingText": "歷代志上21-23章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 138
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 137,
+      "planDate": "2027-05-17",
+      "readingText": "歷代志上24-26章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 139
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 138,
+      "planDate": "2027-05-18",
+      "readingText": "歷代志上27-29章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 140
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 139,
+      "planDate": "2027-05-19",
+      "readingText": "歷代志下1-5章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 141
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 140,
+      "planDate": "2027-05-20",
+      "readingText": "歷代志下6-8章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 142
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 141,
+      "planDate": "2027-05-21",
+      "readingText": "歷代志下9-11章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 143
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 142,
+      "planDate": "2027-05-22",
+      "readingText": "歷代志下12-15章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 144
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 143,
+      "planDate": "2027-05-23",
+      "readingText": "歷代志下16-19章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 145
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 144,
+      "planDate": "2027-05-24",
+      "readingText": "歷代志下20-22章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 146
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 145,
+      "planDate": "2027-05-25",
+      "readingText": "歷代志下23-25章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 147
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 146,
+      "planDate": "2027-05-26",
+      "readingText": "歷代志下26-28章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 148
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 147,
+      "planDate": "2027-05-27",
+      "readingText": "歷代志下29-30章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 149
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 148,
+      "planDate": "2027-05-28",
+      "readingText": "歷代志下31-33章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 150
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 149,
+      "planDate": "2027-05-29",
+      "readingText": "歷代志下34-36章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 151
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 150,
+      "planDate": "2027-05-30",
+      "readingText": "以斯拉記1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 152
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 151,
+      "planDate": "2027-05-31",
+      "readingText": "以斯拉記4-6章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 153
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 152,
+      "planDate": "2027-06-01",
+      "readingText": "以斯拉記7-8章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 154
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 153,
+      "planDate": "2027-06-02",
+      "readingText": "以斯拉記9-10章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 155
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 154,
+      "planDate": "2027-06-03",
+      "readingText": "尼希米記1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 156
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 155,
+      "planDate": "2027-06-04",
+      "readingText": "尼希米記5-7章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 157
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 156,
+      "planDate": "2027-06-05",
+      "readingText": "尼希米記8-9章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 158
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 157,
+      "planDate": "2027-06-06",
+      "readingText": "尼希米記10-11章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 159
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 158,
+      "planDate": "2027-06-07",
+      "readingText": "尼希米記12-13章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 160
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 159,
+      "planDate": "2027-06-08",
+      "readingText": "以斯帖記1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 161
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 160,
+      "planDate": "2027-06-09",
+      "readingText": "以斯帖記5-10章",
+      "chapterCount": 6,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 162
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 161,
+      "planDate": "2027-06-10",
+      "readingText": "約伯記1-5章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 163
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 162,
+      "planDate": "2027-06-11",
+      "readingText": "約伯記6-10章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 164
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 163,
+      "planDate": "2027-06-12",
+      "readingText": "約伯記11-15章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 165
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 164,
+      "planDate": "2027-06-13",
+      "readingText": "約伯記16-20章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 166
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 165,
+      "planDate": "2027-06-14",
+      "readingText": "約伯記21-27章",
+      "chapterCount": 7,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 167
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 166,
+      "planDate": "2027-06-15",
+      "readingText": "約伯記28-32章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 168
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 167,
+      "planDate": "2027-06-16",
+      "readingText": "約伯記33-37章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 169
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 168,
+      "planDate": "2027-06-17",
+      "readingText": "約伯記38-42章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 170
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 169,
+      "planDate": "2027-06-18",
+      "readingText": "詩篇1-8章",
+      "chapterCount": 8,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 171
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 170,
+      "planDate": "2027-06-19",
+      "readingText": "詩篇9-17章",
+      "chapterCount": 9,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 172
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 171,
+      "planDate": "2027-06-20",
+      "readingText": "詩篇18-22章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 173
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 172,
+      "planDate": "2027-06-21",
+      "readingText": "詩篇23-30章",
+      "chapterCount": 8,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 174
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 173,
+      "planDate": "2027-06-22",
+      "readingText": "詩篇31-35章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 175
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 174,
+      "planDate": "2027-06-23",
+      "readingText": "詩篇36-40章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 176
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 175,
+      "planDate": "2027-06-24",
+      "readingText": "詩篇41-48章",
+      "chapterCount": 8,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 177
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 176,
+      "planDate": "2027-06-25",
+      "readingText": "詩篇49-55章",
+      "chapterCount": 7,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 178
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 177,
+      "planDate": "2027-06-26",
+      "readingText": "詩篇56-64章",
+      "chapterCount": 9,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 179
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 178,
+      "planDate": "2027-06-27",
+      "readingText": "詩篇65-69章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 180
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 179,
+      "planDate": "2027-06-28",
+      "readingText": "詩篇70-75章",
+      "chapterCount": 6,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 181
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 180,
+      "planDate": "2027-06-29",
+      "readingText": "詩篇76-79章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 182
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 181,
+      "planDate": "2027-06-30",
+      "readingText": "詩篇80-86章",
+      "chapterCount": 7,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 183
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 182,
+      "planDate": "2027-07-01",
+      "readingText": "詩篇87-91章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 184
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 183,
+      "planDate": "2027-07-02",
+      "readingText": "詩篇92-101章",
+      "chapterCount": 10,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 185
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 184,
+      "planDate": "2027-07-03",
+      "readingText": "詩篇102-105章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 186
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 185,
+      "planDate": "2027-07-04",
+      "readingText": "詩篇106-109章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 187
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 186,
+      "planDate": "2027-07-05",
+      "readingText": "詩篇110-118章",
+      "chapterCount": 9,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 188
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 187,
+      "planDate": "2027-07-06",
+      "readingText": "詩篇119章",
+      "chapterCount": 1,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 189
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 188,
+      "planDate": "2027-07-07",
+      "readingText": "詩篇120-135章",
+      "chapterCount": 16,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 190
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 189,
+      "planDate": "2027-07-08",
+      "readingText": "詩篇136-142章",
+      "chapterCount": 7,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 191
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 190,
+      "planDate": "2027-07-09",
+      "readingText": "詩篇143-150章",
+      "chapterCount": 8,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 192
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 191,
+      "planDate": "2027-07-10",
+      "readingText": "箴言1-5章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 193
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 192,
+      "planDate": "2027-07-11",
+      "readingText": "箴言6-10章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 194
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 193,
+      "planDate": "2027-07-12",
+      "readingText": "箴言11-14章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 195
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 194,
+      "planDate": "2027-07-13",
+      "readingText": "箴言15-19章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 196
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 195,
+      "planDate": "2027-07-14",
+      "readingText": "箴言20-23章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 197
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 196,
+      "planDate": "2027-07-15",
+      "readingText": "箴言24-27章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 198
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 197,
+      "planDate": "2027-07-16",
+      "readingText": "箴言28-31章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 199
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 198,
+      "planDate": "2027-07-17",
+      "readingText": "傳道書1-6章",
+      "chapterCount": 6,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 3
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 199,
+      "planDate": "2027-07-18",
+      "readingText": "傳道書7-12章",
+      "chapterCount": 6,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 4
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 200,
+      "planDate": "2027-07-19",
+      "readingText": "雅歌1-8章",
+      "chapterCount": 8,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 5
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 201,
+      "planDate": "2027-07-20",
+      "readingText": "以賽亞書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 6
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 202,
+      "planDate": "2027-07-21",
+      "readingText": "以賽亞書4-7章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 7
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 203,
+      "planDate": "2027-07-22",
+      "readingText": "以賽亞書8-10章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 8
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 204,
+      "planDate": "2027-07-23",
+      "readingText": "以賽亞書11-15章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 9
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 205,
+      "planDate": "2027-07-24",
+      "readingText": "以賽亞書16-20章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 10
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 206,
+      "planDate": "2027-07-25",
+      "readingText": "以賽亞書21-24章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 11
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 207,
+      "planDate": "2027-07-26",
+      "readingText": "以賽亞書25-28章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 12
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 208,
+      "planDate": "2027-07-27",
+      "readingText": "以賽亞書29-31章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 13
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 209,
+      "planDate": "2027-07-28",
+      "readingText": "以賽亞書32-35章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 14
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 210,
+      "planDate": "2027-07-29",
+      "readingText": "以賽亞書36-38章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 15
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 211,
+      "planDate": "2027-07-30",
+      "readingText": "以賽亞書39-41章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 16
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 212,
+      "planDate": "2027-07-31",
+      "readingText": "以賽亞書42-44章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 17
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 213,
+      "planDate": "2027-08-01",
+      "readingText": "以賽亞書45-48章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 18
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 214,
+      "planDate": "2027-08-02",
+      "readingText": "以賽亞書49-51章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 19
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 215,
+      "planDate": "2027-08-03",
+      "readingText": "以賽亞書52-55章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 20
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 216,
+      "planDate": "2027-08-04",
+      "readingText": "以賽亞書56-59章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 21
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 217,
+      "planDate": "2027-08-05",
+      "readingText": "以賽亞書60-63章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 22
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 218,
+      "planDate": "2027-08-06",
+      "readingText": "以賽亞書64-66章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 23
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 219,
+      "planDate": "2027-08-07",
+      "readingText": "耶利米書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 24
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 220,
+      "planDate": "2027-08-08",
+      "readingText": "耶利米書4-5章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 25
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 221,
+      "planDate": "2027-08-09",
+      "readingText": "耶利米書6-8章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 26
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 222,
+      "planDate": "2027-08-10",
+      "readingText": "耶利米書9-11章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 27
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 223,
+      "planDate": "2027-08-11",
+      "readingText": "耶利米書12-14章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 28
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 224,
+      "planDate": "2027-08-12",
+      "readingText": "耶利米書15-17章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 29
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 225,
+      "planDate": "2027-08-13",
+      "readingText": "耶利米書18-21章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 30
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 226,
+      "planDate": "2027-08-14",
+      "readingText": "耶利米書22-23章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 31
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 227,
+      "planDate": "2027-08-15",
+      "readingText": "耶利米書24-26章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 32
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 228,
+      "planDate": "2027-08-16",
+      "readingText": "耶利米書27-29章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 33
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 229,
+      "planDate": "2027-08-17",
+      "readingText": "耶利米書30-31章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 34
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 230,
+      "planDate": "2027-08-18",
+      "readingText": "耶利米書32-33章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 35
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 231,
+      "planDate": "2027-08-19",
+      "readingText": "耶利米書34-36章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 36
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 232,
+      "planDate": "2027-08-20",
+      "readingText": "耶利米書37-39章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 37
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 233,
+      "planDate": "2027-08-21",
+      "readingText": "耶利米書40-42章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 38
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 234,
+      "planDate": "2027-08-22",
+      "readingText": "耶利米書43-45章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 39
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 235,
+      "planDate": "2027-08-23",
+      "readingText": "耶利米書46-48章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 40
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 236,
+      "planDate": "2027-08-24",
+      "readingText": "耶利米書49-50章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 41
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 237,
+      "planDate": "2027-08-25",
+      "readingText": "耶利米書51-52章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 42
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 238,
+      "planDate": "2027-08-26",
+      "readingText": "耶利米哀歌1-2章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 43
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 239,
+      "planDate": "2027-08-27",
+      "readingText": "耶利米哀歌3-5章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 44
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 240,
+      "planDate": "2027-08-28",
+      "readingText": "以西結書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 45
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 241,
+      "planDate": "2027-08-29",
+      "readingText": "以西結書5-7章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 46
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 242,
+      "planDate": "2027-08-30",
+      "readingText": "以西結書8-11章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 47
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 243,
+      "planDate": "2027-08-31",
+      "readingText": "以西結書12-14章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 48
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 244,
+      "planDate": "2027-09-01",
+      "readingText": "以西結書15-16章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 49
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 245,
+      "planDate": "2027-09-02",
+      "readingText": "以西結書17-19章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 50
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 246,
+      "planDate": "2027-09-03",
+      "readingText": "以西結書20-21章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 51
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 247,
+      "planDate": "2027-09-04",
+      "readingText": "以西結書22-23章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 52
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 248,
+      "planDate": "2027-09-05",
+      "readingText": "以西結書24-26章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 53
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 249,
+      "planDate": "2027-09-06",
+      "readingText": "以西結書27-29章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 54
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 250,
+      "planDate": "2027-09-07",
+      "readingText": "以西結書30-32章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 55
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 251,
+      "planDate": "2027-09-08",
+      "readingText": "以西結書33-35章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 56
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 252,
+      "planDate": "2027-09-09",
+      "readingText": "以西結書36-37章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 57
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 253,
+      "planDate": "2027-09-10",
+      "readingText": "以西結書38-39章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 58
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 254,
+      "planDate": "2027-09-11",
+      "readingText": "以西結書40-42章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 59
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 255,
+      "planDate": "2027-09-12",
+      "readingText": "以西結書43-45章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 60
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 256,
+      "planDate": "2027-09-13",
+      "readingText": "以西結書46-48章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 61
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 257,
+      "planDate": "2027-09-14",
+      "readingText": "但以理書1-2章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 62
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 258,
+      "planDate": "2027-09-15",
+      "readingText": "但以理書3-4章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 63
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 259,
+      "planDate": "2027-09-16",
+      "readingText": "但以理書5-6章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 64
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 260,
+      "planDate": "2027-09-17",
+      "readingText": "但以理書7-9章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 65
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 261,
+      "planDate": "2027-09-18",
+      "readingText": "但以理書10-12章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 66
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 262,
+      "planDate": "2027-09-19",
+      "readingText": "何西阿書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 67
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 263,
+      "planDate": "2027-09-20",
+      "readingText": "何西阿書5-9章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 68
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 264,
+      "planDate": "2027-09-21",
+      "readingText": "何西阿書10-14章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 69
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 265,
+      "planDate": "2027-09-22",
+      "readingText": "約珥書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 70
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 266,
+      "planDate": "2027-09-23",
+      "readingText": "阿摩司書1-5章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 71
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 267,
+      "planDate": "2027-09-24",
+      "readingText": "阿摩司書6-9章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 72
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 268,
+      "planDate": "2027-09-25",
+      "readingText": "俄巴底亞書1章；約拿書1-4章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 73
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 269,
+      "planDate": "2027-09-26",
+      "readingText": "彌迦書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 74
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 270,
+      "planDate": "2027-09-27",
+      "readingText": "彌迦書5-7章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 75
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 271,
+      "planDate": "2027-09-28",
+      "readingText": "那鴻書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 76
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 272,
+      "planDate": "2027-09-29",
+      "readingText": "哈巴谷書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 77
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 273,
+      "planDate": "2027-09-30",
+      "readingText": "西番雅書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 78
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 274,
+      "planDate": "2027-10-01",
+      "readingText": "哈該書1-2章；撒迦利亞書1-3章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 79
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 275,
+      "planDate": "2027-10-02",
+      "readingText": "撒迦利亞書4-9章",
+      "chapterCount": 6,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 80
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 276,
+      "planDate": "2027-10-03",
+      "readingText": "撒迦利亞書10-14章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 81
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 277,
+      "planDate": "2027-10-04",
+      "readingText": "瑪拉基書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 82
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 278,
+      "planDate": "2027-10-05",
+      "readingText": "馬太福音1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 83
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 279,
+      "planDate": "2027-10-06",
+      "readingText": "馬太福音5-7章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 84
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 280,
+      "planDate": "2027-10-07",
+      "readingText": "馬太福音8-10章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 85
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 281,
+      "planDate": "2027-10-08",
+      "readingText": "馬太福音11-12章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 86
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 282,
+      "planDate": "2027-10-09",
+      "readingText": "馬太福音13-14章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 87
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 283,
+      "planDate": "2027-10-10",
+      "readingText": "馬太福音15-17章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 88
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 284,
+      "planDate": "2027-10-11",
+      "readingText": "馬太福音18-20章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 89
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 285,
+      "planDate": "2027-10-12",
+      "readingText": "馬太福音21-22章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 90
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 286,
+      "planDate": "2027-10-13",
+      "readingText": "馬太福音23-24章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 91
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 287,
+      "planDate": "2027-10-14",
+      "readingText": "馬太福音25-26章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 92
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 288,
+      "planDate": "2027-10-15",
+      "readingText": "馬太福音27-28章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 93
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 289,
+      "planDate": "2027-10-16",
+      "readingText": "馬可福音1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 94
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 290,
+      "planDate": "2027-10-17",
+      "readingText": "馬可福音4-5章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 95
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 291,
+      "planDate": "2027-10-18",
+      "readingText": "馬可福音6-7章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 96
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 292,
+      "planDate": "2027-10-19",
+      "readingText": "馬可福音8-9章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 97
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 293,
+      "planDate": "2027-10-20",
+      "readingText": "馬可福音10-11章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 98
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 294,
+      "planDate": "2027-10-21",
+      "readingText": "馬可福音12-13章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 99
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 295,
+      "planDate": "2027-10-22",
+      "readingText": "馬可福音14章",
+      "chapterCount": 1,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 100
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 296,
+      "planDate": "2027-10-23",
+      "readingText": "馬可福音15-16章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 101
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 297,
+      "planDate": "2027-10-24",
+      "readingText": "路加福音1-2章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 102
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 298,
+      "planDate": "2027-10-25",
+      "readingText": "路加福音3-4章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 103
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 299,
+      "planDate": "2027-10-26",
+      "readingText": "路加福音5-6章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 104
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 300,
+      "planDate": "2027-10-27",
+      "readingText": "路加福音7-8章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 105
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 301,
+      "planDate": "2027-10-28",
+      "readingText": "路加福音9-10章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 106
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 302,
+      "planDate": "2027-10-29",
+      "readingText": "路加福音11-12章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 107
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 303,
+      "planDate": "2027-10-30",
+      "readingText": "路加福音13-15章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 108
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 304,
+      "planDate": "2027-10-31",
+      "readingText": "路加福音16-18章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 109
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 305,
+      "planDate": "2027-11-01",
+      "readingText": "路加福音19-20章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 110
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 306,
+      "planDate": "2027-11-02",
+      "readingText": "路加福音21-22章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 111
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 307,
+      "planDate": "2027-11-03",
+      "readingText": "路加福音23-24章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 112
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 308,
+      "planDate": "2027-11-04",
+      "readingText": "約翰福音1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 113
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 309,
+      "planDate": "2027-11-05",
+      "readingText": "約翰福音4-5章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 114
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 310,
+      "planDate": "2027-11-06",
+      "readingText": "約翰福音6-7章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 115
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 311,
+      "planDate": "2027-11-07",
+      "readingText": "約翰福音8-9章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 116
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 312,
+      "planDate": "2027-11-08",
+      "readingText": "約翰福音10-11章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 117
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 313,
+      "planDate": "2027-11-09",
+      "readingText": "約翰福音12-13章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 118
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 314,
+      "planDate": "2027-11-10",
+      "readingText": "約翰福音14-16章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 119
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 315,
+      "planDate": "2027-11-11",
+      "readingText": "約翰福音17-18章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 120
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 316,
+      "planDate": "2027-11-12",
+      "readingText": "約翰福音19-21章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 121
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 317,
+      "planDate": "2027-11-13",
+      "readingText": "使徒行傳1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 122
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 318,
+      "planDate": "2027-11-14",
+      "readingText": "使徒行傳4-5章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 123
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 319,
+      "planDate": "2027-11-15",
+      "readingText": "使徒行傳6-7章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 124
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 320,
+      "planDate": "2027-11-16",
+      "readingText": "使徒行傳8-9章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 125
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 321,
+      "planDate": "2027-11-17",
+      "readingText": "使徒行傳10-12章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 126
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 322,
+      "planDate": "2027-11-18",
+      "readingText": "使徒行傳13-14章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 127
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 323,
+      "planDate": "2027-11-19",
+      "readingText": "使徒行傳15-16章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 128
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 324,
+      "planDate": "2027-11-20",
+      "readingText": "使徒行傳17-19章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 129
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 325,
+      "planDate": "2027-11-21",
+      "readingText": "使徒行傳20-21章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 130
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 326,
+      "planDate": "2027-11-22",
+      "readingText": "使徒行傳22-23章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 131
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 327,
+      "planDate": "2027-11-23",
+      "readingText": "使徒行傳24-26章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 132
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 328,
+      "planDate": "2027-11-24",
+      "readingText": "使徒行傳27-28章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 133
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 329,
+      "planDate": "2027-11-25",
+      "readingText": "羅馬書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 134
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 330,
+      "planDate": "2027-11-26",
+      "readingText": "羅馬書4-7章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 135
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 331,
+      "planDate": "2027-11-27",
+      "readingText": "羅馬書8-9章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 136
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 332,
+      "planDate": "2027-11-28",
+      "readingText": "羅馬書10-13章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 137
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 333,
+      "planDate": "2027-11-29",
+      "readingText": "羅馬書14-16章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 138
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 334,
+      "planDate": "2027-11-30",
+      "readingText": "哥林多前書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 139
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 335,
+      "planDate": "2027-12-01",
+      "readingText": "哥林多前書5-8章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 140
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 336,
+      "planDate": "2027-12-02",
+      "readingText": "哥林多前書9-11章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 141
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 337,
+      "planDate": "2027-12-03",
+      "readingText": "哥林多前書12-14章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 142
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 338,
+      "planDate": "2027-12-04",
+      "readingText": "哥林多前書15-16章",
+      "chapterCount": 2,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 143
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 339,
+      "planDate": "2027-12-05",
+      "readingText": "哥林多後書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 144
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 340,
+      "planDate": "2027-12-06",
+      "readingText": "哥林多後書5-9章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 145
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 341,
+      "planDate": "2027-12-07",
+      "readingText": "哥林多後書10-13章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 146
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 342,
+      "planDate": "2027-12-08",
+      "readingText": "加拉太書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 147
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 343,
+      "planDate": "2027-12-09",
+      "readingText": "加拉太書4-6章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 148
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 344,
+      "planDate": "2027-12-10",
+      "readingText": "以弗所書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 149
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 345,
+      "planDate": "2027-12-11",
+      "readingText": "以弗所書4-6章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 150
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 346,
+      "planDate": "2027-12-12",
+      "readingText": "腓立比書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 151
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 347,
+      "planDate": "2027-12-13",
+      "readingText": "歌羅西書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 152
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 348,
+      "planDate": "2027-12-14",
+      "readingText": "帖撒羅尼迦前書1-5章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 153
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 349,
+      "planDate": "2027-12-15",
+      "readingText": "帖撒羅尼迦後書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 154
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 350,
+      "planDate": "2027-12-16",
+      "readingText": "提摩太前書1-6章",
+      "chapterCount": 6,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 155
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 351,
+      "planDate": "2027-12-17",
+      "readingText": "提摩太後書1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 156
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 352,
+      "planDate": "2027-12-18",
+      "readingText": "提多書1-3章；腓利門書1章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 157
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 353,
+      "planDate": "2027-12-19",
+      "readingText": "希伯來書1-6章",
+      "chapterCount": 6,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 158
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 354,
+      "planDate": "2027-12-20",
+      "readingText": "希伯來書7-10章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 159
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 355,
+      "planDate": "2027-12-21",
+      "readingText": "希伯來書11-13章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 160
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 356,
+      "planDate": "2027-12-22",
+      "readingText": "雅各書1-5章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 161
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 357,
+      "planDate": "2027-12-23",
+      "readingText": "彼得前書1-5章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 162
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 358,
+      "planDate": "2027-12-24",
+      "readingText": "彼得後書1-3章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 163
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 359,
+      "planDate": "2027-12-25",
+      "readingText": "約翰一書1-5章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 164
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 360,
+      "planDate": "2027-12-26",
+      "readingText": "約翰二書1章；約翰三書1章；猶大書1章",
+      "chapterCount": 3,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 165
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 361,
+      "planDate": "2027-12-27",
+      "readingText": "啟示錄1-4章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 166
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 362,
+      "planDate": "2027-12-28",
+      "readingText": "啟示錄5-9章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 167
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 363,
+      "planDate": "2027-12-29",
+      "readingText": "啟示錄10-14章",
+      "chapterCount": 5,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 168
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 364,
+      "planDate": "2027-12-30",
+      "readingText": "啟示錄15-18章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 169
+    },
+    {
+      "planId": "annual_2027",
+      "dayNumber": 365,
+      "planDate": "2027-12-31",
+      "readingText": "啟示錄19-22章",
+      "chapterCount": 4,
+      "note": null,
+      "sourceSheet": "一年讀完聖經",
+      "sourceRow": 170
+    }
+  ]
+}
