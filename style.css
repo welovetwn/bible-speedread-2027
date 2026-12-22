@@ -114,6 +114,17 @@ input[type=text], input[type=password], input[type=search], input[type=url], inp
 .tabbar a .ti { font-size: 20px; line-height: 1.2; }
 .tabbar a.on { color: var(--accent); font-weight: 600; }
 
+/* 有聲聖經 playlist */
+.playlist-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.playlist-copy { min-width: 0; }
+.playlist-copy .muted { font-size: 13px; line-height: 1.45; margin-top: 2px; }
+.playlist-all { flex-shrink: 0; }
+.box.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+@media (max-width: 520px) {
+  .playlist-controls { align-items: stretch; flex-direction: column; }
+  .playlist-all { width: 100%; }
+}
+
 /* 播放器 */
 .player {
   position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 19;
@@ -180,7 +191,45 @@ input[type=text], input[type=password], input[type=search], input[type=url], inp
 .msg { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
 .msg.mine { border-color: var(--accent); }
 .msg-meta { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-.msg-body { font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-body { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.msg-body p { margin: 0 0 .55em; }
+.msg-body > :last-child, .msg-body p:last-child { margin-bottom: 0; }
+.md-heading { font-weight: 700; line-height: 1.35; margin: .35em 0 .45em; }
+.md-h1 { font-size: 1.28em; }
+.md-h2 { font-size: 1.18em; }
+.md-h3, .md-h4 { font-size: 1.06em; }
+.msg-body ul, .msg-body ol { margin: .25em 0 .65em; padding-left: 1.45em; }
+.msg-body li { margin: .15em 0; }
+.msg-body blockquote {
+  margin: .45em 0 .65em; padding: .2em .75em;
+  border-left: 3px solid var(--accent); background: var(--chip); border-radius: 0 8px 8px 0;
+}
+.msg-body code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92em;
+  background: var(--chip); border: 1px solid var(--line); border-radius: 5px; padding: .08em .3em;
+}
+.msg-body pre {
+  margin: .45em 0 .65em; padding: 9px 10px; overflow-x: auto; white-space: pre-wrap;
+  background: var(--chip); border: 1px solid var(--line); border-radius: 9px;
+}
+.msg-body pre code { padding: 0; border: 0; background: transparent; }
+.msg-body hr { border: 0; border-top: 1px solid var(--line); margin: .75em 0; }
+.msg-toolbar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; }
+.msg-toolbar button {
+  min-width: 34px; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--line);
+  background: var(--chip); color: var(--fg); font-size: 13px; line-height: 1.35;
+}
+.msg-toolbar button:hover { border-color: var(--accent); }
+.msg-input {
+  width: 100%; resize: vertical; min-height: 88px; font: inherit; padding: 9px;
+  border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+}
+.msg-preview {
+  min-height: 88px; padding: 9px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--bg);
+}
+.msg-mode button { font-size: 13px; padding: 5px 10px; }
+.msg-help { font-size: 12px; line-height: 1.45; margin-top: 7px; }
 
 /* 圓環動畫與圖例圓點 */
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }

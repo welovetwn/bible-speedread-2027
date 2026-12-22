@@ -26,6 +26,23 @@
 - `style-src` 含 'unsafe-inline' 是因為大量動態產生的 inline style 屬性；script 層面無此例外
 - GitHub Pages 無法設自訂 HTTP header，CSP 只能放 meta（frame-ancestors 在 meta 無效，如需要靠其他層面補）
 
+## 有聲聖經 playlist（2026-12-22 新增）
+
+- 當天 `readingText` 解析出的全部章節視為一份 playlist；章節按鈕代表「從本章開始連播到今日範圍結束」，另提供「連續播放全部」從第 1 章開始。
+- `AudioPlayer` 以 `playlist` / `playlistKey` / `playlistIndex` / `playToken` 管理連播；`ended` 自動載入下一章，最後一章結束後停留於原章，不循環。
+- `playToken` 用於避免快速切章、停止或重新播放時，舊 async 播放流程覆蓋新狀態；修改播放流程時不得移除此保護。
+- 高亮 callback 格式為 `(chapterKey, verseIndex|null)`；重新渲染同一 playlist 的經文容器時需重新接上 callback，避免離開再回頁後高亮失效。
+- 音訊仍只串流官方 MP3，不預先下載整份 playlist、不快取音訊；章間只依目前章串流，iOS 鎖屏後連續播放仍受平台限制。
+- 修改播放流程後需執行 playlist 單元測試與瀏覽器驗證；測試程式依開發流程放在 `%TEMP%`。
+
+## 小組留言 Markdown（2026-12-22 新增）
+
+- `markdown.js` 為無外部依賴的安全 Markdown 子集解析器；支援粗體、斜體、刪除線、行內/區塊程式碼、標題、清單、引用、分隔線、連結與自動連結。
+- 留言 `body` 在後端仍保存原始 Markdown 字串；只有前端顯示與預覽時渲染為 HTML。
+- 所有普通文字必須 HTML escape；連結僅允許 `http:`、`https:`、`mailto:`，且輸出需帶 `rel="noopener noreferrer"`。不得直接將留言 `body` 放入 `innerHTML`。
+- 修改留言 Markdown 後，需重新執行 JS 語法檢查、Markdown 安全性測試與瀏覽器預覽驗證；測試程式依開發流程放在 `%TEMP%`。
+- `markdown.js` 需載入於 `app.js` 前，並列入 `sw.js` shell 快取；新增或更名檔案時記得調整版本。
+
 ## 多裝置身份（重要）
 
 - 後端 relink 設計假設「一人一台裝置」：同 displayName 加入會觸發進度搬移並刪除舊 userKey 成員列。

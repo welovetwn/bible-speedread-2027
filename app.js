@@ -76,28 +76,57 @@ async function renderChaptersInto(entry, container) {
   try {
     const chapters = await Data.chaptersFor(entry.readingText);
     if (!container.isConnected) return;
-    container.innerHTML = chapters.map((ch, ci) =>
+    const items = chapters.map(ch => ({ ref: ch.ref, verseLengths: ch.verses.map(v => v.text.length) }));
+    const keys = items.map(item => item.ref.bookCode + '-' + item.ref.chapter);
+    const highlightCallback = (chapterKey, verseIdx) => highlightVerse(container, chapterKey, verseIdx);
+    if (AudioPlayer.isPlaylist(keys)) AudioPlayer.onHighlight = highlightCallback;
+    const playlistHeader = chapters.length > 1
+      ? '<div class="box playlist-controls"><div class="playlist-copy"><strong>有聲聖經連續播放</strong>' +
+        '<div class="muted">共 ' + chapters.length + ' 章；從任一章開始會自動接續播完今日範圍。</div></div>' +
+        '<button type="button" class="btn playlist-all">▶ 連續播放全部</button></div>'
+      : '';
+    container.innerHTML = playlistHeader + chapters.map((ch, ci) =>
       '<div class="box" data-chapter-idx="' + ci + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap">' +
       '<h2 style="color:var(--fg);font-size:17px;margin:0">' +
       esc(ch.ref.bookName) + ' 第' + ch.ref.chapter + '章</h2>' +
       '<span style="display:flex;gap:6px;align-items:center;flex-shrink:0">' +
-      '<button class="btn ghost play-btn" data-ci="' + ci + '" data-key="' + ch.ref.bookCode + '-' + ch.ref.chapter + '" style="padding:5px 10px;font-size:14px">▶ 播放</button>' +
+      '<button type="button" class="btn ghost play-btn" data-ci="' + ci + '" data-key="' + ch.ref.bookCode + '-' + ch.ref.chapter + '" title="從本章開始連續播放" style="padding:5px 10px;font-size:14px">▶ 播放</button>' +
       '</span></div>' +
       '<ul class="verses">' + ch.verses.map((v, vi) =>
         '<li class="verse" data-vi="' + vi + '"><span class="vnum">' + v.verse + '</span><span class="vtext">' + esc(v.text) + '</span></li>'
       ).join('') + '</ul></div>'
     ).join('');
 
+    async function startPlaylist(index) {
+      await AudioPlayer.playPlaylist(items, index, highlightCallback);
+    }
+
+    const playAllBtn = container.querySelector('.playlist-all');
+    if (playAllBtn) {
+      playAllBtn.addEventListener('click', async () => {
+        if (AudioPlayer.isPlaylist(keys) && AudioPlayer.chapterKey && !(AudioPlayer.el && AudioPlayer.el.ended)) {
+          AudioPlayer.toggle();
+          return;
+        }
+        playAllBtn.textContent = '載入中…';
+        try {
+          await startPlaylist(0);
+        } catch (e) {
+          toast('播放失敗：' + e.message);
+        } finally {
+          refreshPlayButtons(container);
+        }
+      });
+    }
+
     // 播放按鈕
     container.querySelectorAll('.play-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
-        const ch = chapters[+btn.dataset.ci];
-        const key = ch.ref.bookCode + '-' + ch.ref.chapter;
         btn.textContent = '載入中…';
         try {
-          await AudioPlayer.playChapter(ch.ref, ch.verses.map(v => v.text.length), verseIdx => {
-            highlightVerse(container, key, verseIdx);
-          });
+          await startPlaylist(+btn.dataset.ci);
+        } catch (e) {
+          toast('播放失敗：' + e.message);
         } finally {
           refreshPlayButtons(container);
         }
@@ -129,8 +158,20 @@ function highlightVerse(container, chapterKey, verseIdx) {
 // 依播放狀態更新按鈕文字與章節標記
 function refreshPlayButtons(container) {
   if (!container || !container.isConnected) return;
+  const keys = [...container.querySelectorAll('.play-btn')].map(btn => btn.dataset.key);
+  const inPlaylist = AudioPlayer.isPlaylist(keys);
+  const playAllBtn = container.querySelector('.playlist-all');
+  if (playAllBtn) {
+    let text = '▶ 連續播放全部';
+    if (inPlaylist && AudioPlayer.chapterKey) {
+      if (AudioPlayer.el && AudioPlayer.el.ended) text = '▶ 重新連續播放';
+      else text = AudioPlayer.el && !AudioPlayer.el.paused ? '⏸ 暫停連播' : '▶ 繼續連播';
+    }
+    playAllBtn.textContent = text;
+    playAllBtn.classList.toggle('active', inPlaylist && !!AudioPlayer.chapterKey);
+  }
   container.querySelectorAll('.play-btn').forEach(btn => {
-    const active = AudioPlayer.chapterKey === btn.dataset.key;
+    const active = inPlaylist && AudioPlayer.chapterKey === btn.dataset.key;
     btn.textContent = active ? (AudioPlayer.el && !AudioPlayer.el.paused ? '⏸ 暫停' : '▶ 繼續') : '▶ 播放';
     const box = btn.closest('[data-chapter-idx]');
     if (box) box.classList.toggle('playing', active);
@@ -681,10 +722,24 @@ const Views = {
       '・顯示最新 100 則。留言儲存在教會 Google 試算表，小組成員與試算表管理員可看見；請勿輸入私密敏感資料。</p>' +
       '<div class="row" style="margin-bottom:8px"><button class="btn ghost" id="msgRefresh">重新整理</button></div>' +
       '<div id="msgList"><div class="box muted">載入中…</div></div>' +
-      '<div class="box"><textarea id="msgInput" rows="2" style="width:100%;font:inherit;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg)" placeholder="寫給小組的一句話"></textarea>' +
-      '<div class="row" style="justify-content:space-between;margin-top:6px">' +
-      '<span class="muted" id="msgCount" style="font-size:13px">0/500</span>' +
-      '<button class="btn" id="msgSend">送出</button></div></div>';
+      '<div class="box msg-composer">' +
+      '<div class="msg-toolbar" id="msgToolbar" role="toolbar" aria-label="留言格式工具">' +
+      '<button type="button" data-md="bold" title="粗體"><strong>B</strong></button>' +
+      '<button type="button" data-md="italic" title="斜體"><em>I</em></button>' +
+      '<button type="button" data-md="strike" title="刪除線"><s>S</s></button>' +
+      '<button type="button" data-md="code" title="行內程式碼">&lt;/&gt;</button>' +
+      '<button type="button" data-md="link" title="連結">連結</button>' +
+      '<button type="button" data-md="list" title="項目清單">清單</button>' +
+      '<button type="button" data-md="quote" title="引用">引用</button>' +
+      '</div>' +
+      '<textarea id="msgInput" class="msg-input" rows="4" placeholder="寫給小組的訊息，支援 Markdown 格式"></textarea>' +
+      '<div id="msgPreview" class="msg-preview msg-body" hidden></div>' +
+      '<div class="row" style="justify-content:space-between;margin-top:8px">' +
+      '<span class="seg msg-mode"><button type="button" id="msgEditMode" class="on">編輯</button><button type="button" id="msgPreviewMode">預覽</button></span>' +
+      '<span class="row" style="gap:10px"><span class="muted" id="msgCount" style="font-size:13px">0/500</span><button class="btn" id="msgSend">送出</button></span>' +
+      '</div>' +
+      '<div class="muted msg-help">支援 **粗體**、*斜體*、~~刪除線~~、`程式碼`、連結、清單、引用；Ctrl/Cmd+Enter 送出。</div>' +
+      '</div>';
 
     const userKey = Store.ensureUserKey();
 
@@ -699,9 +754,10 @@ const Views = {
         }
         list.innerHTML = r.messages.map(m => {
           const time = new Date(m.createdAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const bodyHtml = typeof MarkdownMini !== 'undefined' ? MarkdownMini.render(m.body) : esc(m.body);
           return '<div class="msg' + (m.mine ? ' mine' : '') + '">' +
             '<div class="msg-meta"><strong>' + esc(m.displayName) + '</strong><span class="muted">' + time + '</span></div>' +
-            '<div class="msg-body">' + esc(m.body) + '</div></div>';
+            '<div class="msg-body">' + bodyHtml + '</div></div>';
         }).join('');
       } catch (e) {
         if (document.getElementById('msgList')) {
@@ -712,26 +768,119 @@ const Views = {
 
     const input = document.getElementById('msgInput');
     const counter = document.getElementById('msgCount');
-    input.addEventListener('input', () => {
+    const toolbar = document.getElementById('msgToolbar');
+    const preview = document.getElementById('msgPreview');
+    const editMode = document.getElementById('msgEditMode');
+    const previewMode = document.getElementById('msgPreviewMode');
+    const sendBtn = document.getElementById('msgSend');
+
+    function updateCounter() {
       const len = input.value.trim().length;
       counter.textContent = len + '/500';
       counter.style.color = len > 500 ? '#c0392b' : '';
+    }
+
+    function renderPreview() {
+      const body = input.value.trim();
+      preview.innerHTML = body
+        ? (typeof MarkdownMini !== 'undefined' ? MarkdownMini.render(body) : '<p>' + esc(body) + '</p>')
+        : '<div class="muted">尚未輸入內容</div>';
+    }
+
+    function refreshComposer() {
+      updateCounter();
+      if (!preview.hidden) renderPreview();
+    }
+
+    function setMode(mode) {
+      const editing = mode === 'edit';
+      input.hidden = !editing;
+      toolbar.hidden = !editing;
+      preview.hidden = editing;
+      editMode.classList.toggle('on', editing);
+      previewMode.classList.toggle('on', !editing);
+      if (editing) input.focus();
+      else renderPreview();
+    }
+
+    function wrapSelection(before, after, placeholder) {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const hadSelection = start !== end;
+      const selected = input.value.slice(start, end) || placeholder;
+      input.setRangeText(before + selected + after, start, end, 'end');
+      if (!hadSelection) input.setSelectionRange(start + before.length, start + before.length + selected.length);
+      input.focus();
+      refreshComposer();
+    }
+
+    function insertLink() {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const label = input.value.slice(start, end) || '連結文字';
+      input.setRangeText('[' + label + '](https://)', start, end, 'end');
+      const urlStart = start + label.length + 3;
+      input.setSelectionRange(urlStart, urlStart + 8);
+      input.focus();
+      refreshComposer();
+    }
+
+    function prefixLines(prefix) {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const lineStart = input.value.slice(0, start).lastIndexOf('\n') + 1;
+      let lineEnd = input.value.indexOf('\n', end);
+      if (lineEnd === -1) lineEnd = input.value.length;
+      const replacement = input.value.slice(lineStart, lineEnd).split('\n').map(line => prefix + line).join('\n');
+      input.setRangeText(replacement, lineStart, lineEnd, 'end');
+      input.focus();
+      refreshComposer();
+    }
+
+    function applyMarkdown(type) {
+      if (type === 'bold') wrapSelection('**', '**', '粗體文字');
+      else if (type === 'italic') wrapSelection('*', '*', '斜體文字');
+      else if (type === 'strike') wrapSelection('~~', '~~', '刪除文字');
+      else if (type === 'code') wrapSelection('`', '`', '程式碼');
+      else if (type === 'link') insertLink();
+      else if (type === 'list') prefixLines('- ');
+      else if (type === 'quote') prefixLines('> ');
+    }
+
+    input.addEventListener('input', refreshComposer);
+    toolbar.querySelectorAll('[data-md]').forEach(btn => {
+      btn.addEventListener('mousedown', e => e.preventDefault());
+      btn.addEventListener('click', () => applyMarkdown(btn.dataset.md));
     });
+    editMode.addEventListener('click', () => setMode('edit'));
+    previewMode.addEventListener('click', () => setMode('preview'));
+    input.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        sendBtn.click();
+      }
+    });
+
     document.getElementById('msgRefresh').addEventListener('click', loadMessages);
-    document.getElementById('msgSend').addEventListener('click', async () => {
+    sendBtn.addEventListener('click', async () => {
       const body = input.value.trim();
       if (!body) { toast('留言內容不能空白'); return; }
       if (body.length > 500) { toast('留言最多 500 字'); return; }
+      sendBtn.disabled = true;
       try {
         await Gateway.postMessage(id.groupId, userKey, id.displayName || '未命名成員', body);
         input.value = '';
-        counter.textContent = '0/500';
+        setMode('edit');
+        refreshComposer();
         toast('已送出');
         loadMessages();
       } catch (e) {
         toast('送出失敗：' + e.message);
+      } finally {
+        sendBtn.disabled = false;
       }
     });
+    refreshComposer();
     loadMessages();
   },
 

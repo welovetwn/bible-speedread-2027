@@ -5,10 +5,10 @@
    - 音訊不下載快取（遵守遠東福音會音訊只串流不複製的限制） */
 'use strict';
 
-const VERSION = 'v0.040';
+const VERSION = 'v0.042';
 const SHELL = 'shell-' + VERSION;
 const FILES = [
-  './', 'index.html', 'style.css', 'app.js', 'store.js', 'gateway.js', 'data.js', 'parser.js', 'stats.js', 'sync.js', 'audio.js',
+  './', 'index.html', 'style.css', 'app.js', 'markdown.js', 'store.js', 'gateway.js', 'data.js', 'parser.js', 'stats.js', 'sync.js', 'audio.js',
   'manifest.webmanifest', 'icon.svg',
   'data/plans/annual_2027.json', 'data/plans/eight_month_2027.json',
   'data/bible/catalog.json', 'data/audio_fbc_map.json', 'data/audio_mp3_map.json',
