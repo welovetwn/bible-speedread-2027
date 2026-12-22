@@ -167,6 +167,7 @@ async function adoptLogin(claimed) {
     displayName: claimed.displayName,
     hasPairPassword: true,
     keyAdopted: !!switching,
+    isAdmin: claimed.role === 'SuperAdmin',
   });
   if (switching && oldCount > 0) {
     if (confirm('這台裝置上有 ' + oldCount + ' 筆未登入時的記錄，要帶入「' + claimed.displayName + '」的帳號嗎？')) {
@@ -766,7 +767,7 @@ const Views = {
       Store.patchIdentity({
         userKey: 'web-' + uuid(),
         displayName: null, groupId: null, groupName: null,
-        hasPairPassword: false, keyAdopted: false, shareReadingProgress: true,
+        hasPairPassword: false, keyAdopted: false, shareReadingProgress: true, isAdmin: false,
       });
       toast('已登出');
       Views.login();
@@ -819,6 +820,98 @@ const Views = {
     });
   },
 
+  // ---------- 管理者專區 ----------
+  async admin() {
+    ++renderSeq;
+    const id = Store.getIdentity() || {};
+    if (!id.isAdmin) {
+      view.innerHTML = '<h1>管理專區</h1><div class="box muted">此頁面僅限管理者帳號。請先以管理者身份登入。</div>';
+      return;
+    }
+    view.innerHTML = '<h1>管理專區</h1><div class="box muted">載入中…（Apps Script 冷啟動可能需 10–20 秒）</div>';
+    let data;
+    try {
+      data = await Gateway.adminOverview(id.userKey);
+    } catch (e) {
+      view.innerHTML = '<h1>管理專區</h1><div class="box"><p class="err">' + esc(e.message) + '</p></div>';
+      return;
+    }
+    const users = (data.users || []).slice().sort((a, b) => b.totalCompleted - a.totalCompleted);
+    const maxTotal = Math.max(1, ...users.map(u => u.totalCompleted));
+    const now = Date.now();
+    const WEEK = 7 * 86400000;
+
+    // 1. 全員進度橫條圖
+    let html = '<h1>管理專區</h1><div class="box"><h2>全員進度（共 ' + users.length + ' 位註冊）</h2>';
+    if (users.length === 0) html += '<p class="muted">尚無註冊使用者</p>';
+    users.forEach(u => {
+      const pct = Math.round(u.totalCompleted / maxTotal * 100);
+      const inactive = u.totalCompleted === 0 || (now - u.lastActive) > WEEK;
+      const lastText = u.lastActive ? Math.floor((now - u.lastActive) / 86400000) + ' 天前' : '從無記錄';
+      html += '<div style="margin:10px 0">' +
+        '<div style="display:flex;justify-content:space-between;font-size:14px;align-items:baseline">' +
+        '<strong>' + esc(u.displayName) + '</strong>' +
+        '<span class="muted" style="font-size:12px">共 ' + u.totalCompleted + ' 天' +
+        (u.groups.length ? '・' + esc(u.groups.join('、')) : '') +
+        '・<span style="' + (inactive ? 'color:#c62828;font-weight:700' : '') + '">' + lastText + (inactive ? ' ⚠' : '') + '</span></span></div>' +
+        '<div style="background:var(--chip);border-radius:4px;height:14px;margin-top:3px">' +
+        '<div style="background:' + (inactive ? '#c62828' : 'var(--accent)') + ';height:100%;border-radius:4px;width:' + Math.max(pct, u.totalCompleted ? 2 : 0) + '%"></div></div></div>';
+    });
+    html += '<p class="muted" style="font-size:12px">⚠ 紅色：超過 7 天無新進度（或從無記錄）——可能需要關心</p></div>';
+
+    // 2. 近 30 天每日完成人數 SVG 長條圖
+    const daily = (data.daily || []).slice(-30);
+    if (daily.length > 0) {
+      const maxCount = Math.max(1, ...daily.map(d => d.count));
+      const W = 700, H = 120, bw = W / daily.length;
+      let svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" style="width:100%;height:auto">';
+      daily.forEach((d, i) => {
+        const h = d.count / maxCount * H;
+        svg += '<rect x="' + (i * bw + 1) + '" y="' + (H - h) + '" width="' + (bw - 2) + '" height="' + h + '" fill="var(--accent)" rx="2"><title>' + d.date + '：' + d.count + ' 人完成</title></rect>';
+      });
+      svg += '<text x="0" y="' + (H + 15) + '" font-size="11" fill="var(--muted)">' + esc(daily[0].date) + '</text>' +
+        '<text x="' + W + '" y="' + (H + 15) + '" font-size="11" text-anchor="end" fill="var(--muted)">' + esc(daily[daily.length - 1].date) + '</text></svg>';
+      html += '<div class="box"><h2>每日完成人數（近 30 天）</h2>' + svg +
+        '<p class="muted" style="font-size:12px">每天有多少人標記速讀完成（全員加總，同一人同日計一次）</p></div>';
+    }
+
+    // 3. 小組總覽
+    html += '<div class="box"><h2>小組總覽</h2>';
+    if (!data.groups || data.groups.length === 0) html += '<p class="muted">尚無小組</p>';
+    (data.groups || []).forEach(g => {
+      html += '<div class="row" style="justify-content:space-between"><span>' + esc(g.groupName) + ' <span class="muted">（' + esc(g.groupId) + '）</span></span><strong>' + g.memberCount + ' 人</strong></div>';
+    });
+    html += '</div>';
+
+    // 4. 密碼重置工具
+    html += '<div class="box"><h2>重設使用者密碼</h2>' +
+      '<p class="muted" style="font-size:13px">使用者忘記密碼時，在此直接重設（取代試算表手動清除的舊 SOP）。</p>' +
+      '<div class="row"><select id="resetTarget" style="flex:1">' +
+      users.map(u => '<option>' + esc(u.displayName) + '</option>').join('') +
+      '</select></div>' +
+      '<div class="row" style="margin-top:8px"><input type="text" id="resetNewPw" style="flex:1" placeholder="新密碼（至少 6 個字）">' +
+      '<button class="btn" id="resetPwBtn">重設</button></div>' +
+      '<div id="resetMsg" class="muted" style="font-size:13px;margin-top:6px"></div></div>';
+
+    view.innerHTML = html;
+
+    document.getElementById('resetPwBtn').addEventListener('click', async () => {
+      const target = document.getElementById('resetTarget').value;
+      const pw = document.getElementById('resetNewPw').value.trim();
+      const msg = document.getElementById('resetMsg');
+      if (pw.length < 6) { msg.textContent = '新密碼至少 6 個字'; return; }
+      if (!confirm('確定把「' + target + '」的密碼重設為「' + pw + '」？請將新密碼轉告本人。')) return;
+      msg.textContent = '重設中…';
+      try {
+        await Gateway.adminResetPassword(id.userKey, target, pw);
+        msg.textContent = '已重設「' + target + '」的密碼，請轉告本人並提醒登入後自行修改';
+        document.getElementById('resetNewPw').value = '';
+      } catch (e) {
+        msg.textContent = '失敗：' + e.message;
+      }
+    });
+  },
+
   async settings() {
     ++renderSeq;
     const s = Store.getSettings();
@@ -867,6 +960,11 @@ const Views = {
         'Web 版 v0.002（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流<br><a href="cors-poc.html">CORS POC 測試頁</a></p></div>';
     } else {
+      if (id && id.isAdmin) {
+        html += '<div class="box" style="border:1px solid var(--accent)"><h2>管理專區</h2>' +
+          '<p class="muted" style="font-size:13px">全員進度總覽、每日完成趨勢、密碼重置、小組總覽。</p>' +
+          '<div class="row"><button class="btn" id="gotoAdmin">進入管理專區</button></div></div>';
+      }
       html += '<div class="box"><h2>登入密碼</h2>' +
         '<p class="muted" style="font-size:13px;margin-top:0">同一人在多台裝置使用（手機＋電腦）時，設定一組只有自己知道的密碼。之後在新裝置加入小組時輸入相同顯示名稱＋此密碼，即可自動還原身份與雲端進度。設定後，別人無法再用您的顯示名稱冒名加入。</p>' +
         ((id && id.hasPairPassword) ? '<div class="row" style="margin-bottom:8px"><input type="password" id="pairPwOld" style="flex:1" placeholder="目前密碼"></div>' : '') +
@@ -898,6 +996,8 @@ const Views = {
     // ---- 一般 tab 事件 ----
     const gotoLogin = document.getElementById('gotoLogin');
     if (gotoLogin) gotoLogin.addEventListener('click', () => { location.hash = '#/login'; });
+    const gotoAdmin = document.getElementById('gotoAdmin');
+    if (gotoAdmin) gotoAdmin.addEventListener('click', () => { location.hash = '#/admin'; });
     const changePlan = document.getElementById('changePlan');
     if (changePlan) changePlan.addEventListener('click', () => {
       location.hash = '#/onboarding';
@@ -1034,7 +1134,7 @@ const Views = {
 const ROUTES = {
   'today': Views.today, 'calendar': Views.calendar, 'progress': Views.progress,
   'group': Views.group, 'messages': Views.messages, 'settings': Views.settings,
-  'onboarding': Views.onboarding, 'login': Views.login,
+  'onboarding': Views.onboarding, 'login': Views.login, 'admin': Views.admin,
 };
 
 async function route() {

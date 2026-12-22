@@ -145,5 +145,42 @@ check('10c. 500 筆可接受', syncPersonalProgress_({ userKey: 'keyA', records:
 throws('11a. 註冊 5 字密碼拒絕', () => registerAccount_({ userKey: 'keyZ', displayName: '新人', password: 'abcde' }), '至少 6');
 throws('11b. 改密碼 5 字拒絕', () => setPassword_({ userKey: 'keyA', displayName: '老林', password: 'abcde', oldPassword: 'pw1234' }), '至少 6');
 
+// ========== 12. 管理者功能 ==========
+reset();
+registerAccount_({ userKey: 'adminKey', displayName: '區長', password: 'admin123' });
+registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyB', displayName: '小美', password: 'pw5678' });
+syncP('keyA', [['2027-01-01', 'COMPLETED', 100], ['2027-01-02', 'COMPLETED', 200], ['2027-02-05', 'COMPLETED', 300]]);
+syncP('keyB', [['2027-01-01', 'COMPLETED', 150], ['2027-01-02', 'NOT_COMPLETED', 160]]);
+throws('12a. 非管理員被拒', () => adminOverview_({ userKey: 'keyA' }), '管理者權限');
+throws('12b. 未註冊被拒', () => adminOverview_({ userKey: 'stranger' }), '尚未註冊');
+// 標記 SuperAdmin（模擬試算表擁有者手動設定 G 欄）
+const adminRow = sheets['RegisteredUsers'].rows.find(r => r[0] === 'adminKey');
+adminRow[6] = 'SuperAdmin';
+const ov = adminOverview_({ userKey: 'adminKey' });
+check('12c. 管理員取得總覽', ov.users.length === 3, ov.users.length);
+const lin = ov.users.find(u => u.displayName === '老林');
+check('12d. 老林完成 3 天', lin.totalCompleted === 3, lin.totalCompleted);
+check('12e. 月度彙總', lin.monthlyCompleted['2027-01'] === 2 && lin.monthlyCompleted['2027-02'] === 1);
+check('12f. lastActive 正確', lin.lastActive === 300);
+const mei = ov.users.find(u => u.displayName === '小美');
+check('12g. 小美僅 COMPLETED 計入（NOT_COMPLETED 不計）', mei.totalCompleted === 1, mei.totalCompleted);
+check('12h. 每日活動統計存在', Array.isArray(ov.daily) && ov.daily.length > 0);
+check('12i. claim 回傳 role', claimIdentity_({ displayName: '區長', password: 'admin123' }).role === 'SuperAdmin');
+check('12j. 非管理員 role 空', (claimIdentity_({ displayName: '老林', password: 'pw1234' }).role || '') === '');
+
+// 12k. 小組總覽
+joinGroup_({ groupId: 'G1', userKey: 'keyA', displayName: '老林' });
+const ov2 = adminOverview_({ userKey: 'adminKey' });
+check('12k. 小組成員數統計', ov2.groups.find(g => g.groupId === 'G1').memberCount === 1);
+check('12l. 使用者小組名稱對照', ov2.users.find(u => u.displayName === '老林').groups.includes('信實小組'));
+
+// 13. 管理員重設密碼
+throws('13a. 非管理員重設被拒', () => adminResetPassword_({ userKey: 'keyA', displayName: '小美', newPassword: 'reset99' }), '管理者權限');
+adminResetPassword_({ userKey: 'adminKey', displayName: '小美', newPassword: 'reset99' });
+check('13b. 重設後新密碼可登入', claimIdentity_({ displayName: '小美', password: 'reset99' }).userKey === 'keyB');
+throws('13c. 重設後舊密碼失效', () => claimIdentity_({ displayName: '小美', password: 'pw5678' }), '密碼錯誤');
+throws('13d. 重設不存在使用者', () => adminResetPassword_({ userKey: 'adminKey', displayName: '不存在', newPassword: 'reset99' }), '找不到');
+
 console.log('\n=== ' + pass + ' passed, ' + fail + ' failed ===');
 process.exit(fail ? 1 : 0);

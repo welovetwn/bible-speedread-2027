@@ -106,4 +106,12 @@ const Gateway = {
   myPersonalProgress(userKey) {
     return Gateway.call('myPersonalProgress', { userKey });
   },
+
+  // ---- 管理者 ----
+  adminOverview(userKey) {
+    return Gateway.call('adminOverview', { userKey });
+  },
+  adminResetPassword(userKey, displayName, newPassword) {
+    return Gateway.call('adminResetPassword', { userKey, displayName, newPassword });
+  },
 };

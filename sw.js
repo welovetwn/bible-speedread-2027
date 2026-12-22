@@ -5,7 +5,7 @@
    - 音訊不下載快取（遵守遠東福音會音訊只串流不複製的限制） */
 'use strict';
 
-const VERSION = 'v0.039';
+const VERSION = 'v0.040';
 const SHELL = 'shell-' + VERSION;
 const FILES = [
   './', 'index.html', 'style.css', 'app.js', 'store.js', 'gateway.js', 'data.js', 'parser.js', 'stats.js', 'sync.js', 'audio.js',
