@@ -50,9 +50,9 @@ function throws(name, fn, msgPart) {
 reset();
 const reg = registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
 check('1a. 註冊成功回傳 userKey', reg.userKey === 'keyA');
-throws('1b. 同名不可重複註冊', () => registerAccount_({ userKey: 'keyX', displayName: '老林', password: 'other' }), '已註冊');
+throws('1b. 同名不可重複註冊', () => registerAccount_({ userKey: 'keyX', displayName: '老林', password: 'otherpw' }), '已註冊');
 throws('1c. 同 key 不可重複註冊', () => registerAccount_({ userKey: 'keyA', displayName: '別名', password: 'pw1234' }), '已註冊過');
-throws('1d. 密碼太短拒絕', () => registerAccount_({ userKey: 'keyY', displayName: '新人', password: 'ab' }), '至少 4');
+throws('1d. 密碼太短拒絕', () => registerAccount_({ userKey: 'keyY', displayName: '新人', password: 'ab' }), '至少 6');
 
 // ========== 2. 登入 claim 回傳成員資格 ==========
 joinGroup_({ groupId: 'G1', userKey: 'keyA', displayName: '老林' });
@@ -98,7 +98,7 @@ check('5b. 狀態保真', restored.records.find(r => r.planDate === '2027-01-03'
 // ========== 6. 改密碼：註冊使用者無需小組成員 ==========
 reset();
 registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
-setPassword_({ userKey: 'keyA', displayName: '老林', password: 'newpass99' });
+setPassword_({ userKey: 'keyA', displayName: '老林', password: 'newpass99', oldPassword: 'pw1234' });
 const c3 = claimIdentity_({ displayName: '老林', password: 'newpass99' });
 check('6a. 非成員也可改密碼並生效', c3.userKey === 'keyA');
 throws('6b. 舊密碼失效', () => claimIdentity_({ displayName: '老林', password: 'pw1234' }), '密碼錯誤');
@@ -109,6 +109,41 @@ reset();
 registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
 const c4 = claimIdentity_({ displayName: '老林', password: 'pw1234' });
 check('7a. 無小組 memberships 空陣列', Array.isArray(c4.memberships) && c4.memberships.length === 0);
+
+// ========== 8. 資安強化：改密碼須驗舊密碼 ==========
+reset();
+registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+throws('8a. 改密碼未提供舊密碼拒絕', () => setPassword_({ userKey: 'keyA', displayName: '老林', password: 'brandnew1' }), '目前密碼');
+throws('8b. 舊密碼錯誤拒絕', () => setPassword_({ userKey: 'keyA', displayName: '老林', password: 'brandnew1', oldPassword: 'wrong' }), '目前密碼');
+setPassword_({ userKey: 'keyA', displayName: '老林', password: 'brandnew1', oldPassword: 'pw1234' });
+check('8c. 舊密碼正確可改', claimIdentity_({ displayName: '老林', password: 'brandnew1' }).userKey === 'keyA');
+
+// ========== 9. 資安強化：hash 版本化與透明升級 ==========
+reset();
+registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+const ruRow = sheets['RegisteredUsers'].rows.find(r => r[0] === 'keyA');
+check('9a. 新註冊為 v2 迭代格式', ruRow[2].startsWith('v2$'), ruRow[2].slice(0, 14));
+// 模擬遷移前的舊版單輪 hash（sha256(salt::password)）
+const legacyHash = crypto.createHash('sha256').update('legacySalt::pw1234', 'utf8').digest('hex');
+ruRow[2] = legacyHash; ruRow[3] = 'legacySalt';
+check('9b. 舊格式 hash 仍可登入', claimIdentity_({ displayName: '老林', password: 'pw1234' }).userKey === 'keyA');
+check('9c. 登入後透明升級為 v2', ruRow[2].startsWith('v2$'), ruRow[2].slice(0, 14));
+check('9d. 升級後仍可登入', claimIdentity_({ displayName: '老林', password: 'pw1234' }).userKey === 'keyA');
+throws('9e. 升級後錯密碼仍拒絕', () => claimIdentity_({ displayName: '老林', password: 'wrong99' }), '密碼錯誤');
+
+// ========== 10. 資安強化：records 上限 500 ==========
+reset();
+registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+joinGroup_({ groupId: 'G1', userKey: 'keyA', displayName: '老林' });
+const bigRecs = [];
+for (let i = 0; i < 501; i++) bigRecs.push({ planId: 'p', planDate: '2027-01-01', status: 'COMPLETED', updatedAt: i });
+throws('10a. syncProgress 501 筆拒絕', () => syncProgress_({ groupId: 'G1', userKey: 'keyA', displayName: '老林', records: bigRecs }), 'too many');
+throws('10b. syncPersonalProgress 501 筆拒絕', () => syncPersonalProgress_({ userKey: 'keyA', records: bigRecs }), 'too many');
+check('10c. 500 筆可接受', syncPersonalProgress_({ userKey: 'keyA', records: bigRecs.slice(0, 500) }).synced === 500);
+
+// ========== 11. 資安強化：新密碼最小長度 6（驗證登入不受限） ==========
+throws('11a. 註冊 5 字密碼拒絕', () => registerAccount_({ userKey: 'keyZ', displayName: '新人', password: 'abcde' }), '至少 6');
+throws('11b. 改密碼 5 字拒絕', () => setPassword_({ userKey: 'keyA', displayName: '老林', password: 'abcde', oldPassword: 'pw1234' }), '至少 6');
 
 console.log('\n=== ' + pass + ' passed, ' + fail + ' failed ===');
 process.exit(fail ? 1 : 0);

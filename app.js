@@ -749,7 +749,7 @@ const Views = {
     } else {
       html += '<div class="box"><h2>登入帳號</h2>' +
         '<div class="row"><input type="text" id="loginName" placeholder="顯示名稱" value="' + esc(id.displayName || '') + '" style="flex:1"></div>' +
-        '<div class="row" style="margin-top:8px"><input id="loginPw" type="password" placeholder="密碼（4 字以上）" style="flex:1"></div>' +
+        '<div class="row" style="margin-top:8px"><input id="loginPw" type="password" placeholder="密碼" style="flex:1"></div>' +
         '<div class="row" style="margin-top:10px"><button class="btn" id="loginSubmit">登入</button></div>' +
         '<div id="loginMsg" class="muted" style="font-size:13px;margin-top:8px"></div>' +
         '<div id="registerBox" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--accent,#2e7d32);border-radius:8px">' +
@@ -778,7 +778,7 @@ const Views = {
       const name = document.getElementById('loginName').value.trim();
       const pw = document.getElementById('loginPw').value;
       if (!name) { msg.textContent = '請填寫顯示名稱'; return; }
-      if (!pw || pw.trim().length < 4) { msg.textContent = '密碼至少 4 個字'; return; }
+      if (!pw || pw.trim().length === 0) { msg.textContent = '請輸入密碼'; return; }
       submit.disabled = true;
       msg.textContent = '登入中…（Apps Script 冷啟動可能需 10–20 秒）';
       try {
@@ -869,7 +869,8 @@ const Views = {
     } else {
       html += '<div class="box"><h2>登入密碼</h2>' +
         '<p class="muted" style="font-size:13px;margin-top:0">同一人在多台裝置使用（手機＋電腦）時，設定一組只有自己知道的密碼。之後在新裝置加入小組時輸入相同顯示名稱＋此密碼，即可自動還原身份與雲端進度。設定後，別人無法再用您的顯示名稱冒名加入。</p>' +
-        '<div class="row"><input type="password" id="pairPwInput" style="flex:1" placeholder="登入密碼（至少 4 個字）" minlength="4">' +
+        ((id && id.hasPairPassword) ? '<div class="row" style="margin-bottom:8px"><input type="password" id="pairPwOld" style="flex:1" placeholder="目前密碼"></div>' : '') +
+        '<div class="row"><input type="password" id="pairPwInput" style="flex:1" placeholder="' + ((id && id.hasPairPassword) ? '新密碼' : '登入密碼') + '（至少 6 個字）">' +
         '<button class="btn" id="setPairPw">' + ((id && id.hasPairPassword) ? '修改密碼' : '設定密碼') + '</button></div>' +
         ((id && id.hasPairPassword) ? '<p class="muted" style="font-size:13px">已設定登入密碼。請牢記，忘記密碼需請管理員在試算表清除後重設。</p>' : '<p class="muted" style="font-size:13px">尚未設定登入密碼。小組成員可在此設定；非成員請用「設定 → 帳號 → 登入 / 建立帳號」。</p>') +
         '</div>' +
@@ -949,13 +950,14 @@ const Views = {
     const setPairPw = document.getElementById('setPairPw');
     if (setPairPw) setPairPw.addEventListener('click', async () => {
       const pw = document.getElementById('pairPwInput').value.trim();
-      if (pw.length < 4) { toast('登入密碼至少 4 個字'); return; }
+      if (pw.length < 6) { toast('登入密碼至少 6 個字'); return; }
       if (!id.groupId) { toast('非小組成員請改用「登入 / 建立帳號」頁面'); return; }
       if (!id.displayName) { toast('請先設定顯示名稱'); return; }
       const btn = document.getElementById('setPairPw');
       btn.disabled = true;
       try {
-        await Gateway.setPassword(id.userKey, id.displayName, pw);
+        const oldPwEl = document.getElementById('pairPwOld');
+        await Gateway.setPassword(id.userKey, id.displayName, pw, oldPwEl ? oldPwEl.value.trim() : undefined);
         Store.patchIdentity({ hasPairPassword: true });
         document.getElementById('pairPwInput').value = '';
         toast('登入密碼已設定，新裝置加入時輸入相同顯示名稱＋密碼即可還原');
