@@ -15,6 +15,7 @@
 - 經文為 1919 繁體和合本 public domain，不得改寫。
 - 音訊只串流遠東福音會官方 MP3；`audio_mp3_map.json` 只存 URL 指標（建置期預解析，因 feearadio.net 無 CORS 標頭，瀏覽器無法 runtime 爬章節頁）。音訊不下載、不快取（sw.js 刻意排除跨域請求）。
 - 後端 Apps Script 呼叫一律用 simple request（`Content-Type: text/plain`）避免 preflight；已 POC 驗證可行。
+- app 啟動時背景 `Gateway.warmup()` 預熱後端（fire-and-forget，不可 await 阻塞啟動）；後端 `ping` 是短路輕量 action，不得加重
 - 狀態碼轉換：本機 `done`/`not_completed` ↔ 雲端 `COMPLETED`/`NOT_COMPLETED`（sync.js）。
 - 已知限制：清除回報只作用於本機（後端無刪除 API）；iOS 鎖屏後連續播放會中斷（平台限制）。
 

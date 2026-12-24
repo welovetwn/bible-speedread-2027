@@ -44,6 +44,12 @@ const Gateway = {
     return json;
   },
 
+  // 背景預熱：app 啟動時 fire-and-forget 呼叫輕量 ping，
+  // 讓 Apps Script 冷啟動與使用者瀏覽時間重疊；後端 ping 在 lock/setup 前短路，成本近零。
+  warmup() {
+    Gateway.call('ping').catch(() => {});
+  },
+
   // 成員資格已不存在（例如在另一台裝置退出了小組）：
   // 這不是錯誤狀態，而是身份事實——自動清除本機小組狀態，
   // 之後所有小組操作自然停止，不再反覆跳出錯誤訊息。

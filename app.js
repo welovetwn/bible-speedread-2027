@@ -1822,4 +1822,6 @@ window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+// 背景預熱後端：冷啟動與使用者瀏覽時間重疊，登入/同步時通常已熱
+if (typeof Gateway !== 'undefined' && Gateway.warmup) Gateway.warmup();
 route();
