@@ -64,14 +64,20 @@ const Gateway = {
   createGroup(groupName, userKey, displayName) {
     return Gateway.call('createGroup', { groupName, userKey, displayName });
   },
-  joinGroup(groupId, userKey, displayName) {
-    return Gateway.call('joinGroup', { groupId, userKey, displayName });
+  joinGroup(groupId, userKey, displayName, loginId) {
+    const params = { groupId, userKey, displayName };
+    if (loginId) params.loginId = loginId;
+    return Gateway.call('joinGroup', params);
   },
-  setPassword(userKey, displayName, password, oldPassword) {
-    return Gateway.call('setPassword', { userKey, displayName, password, oldPassword });
+  setPassword(userKey, displayName, password, oldPassword, loginId) {
+    const params = { userKey, displayName, password, oldPassword };
+    if (loginId) params.loginId = loginId;
+    return Gateway.call('setPassword', params);
   },
-  claimIdentity(displayName, password) {
-    return Gateway.call('claimIdentity', { displayName, password });
+  claimIdentity(loginId, password) {
+    // 同時帶 displayName=loginId：新後端優先用 loginId；舊後端只認 displayName，
+    // 過渡期 loginId 多為 displayName 推導值，可維持可用
+    return Gateway.call('claimIdentity', { loginId, displayName: loginId, password });
   },
   leaveGroup(groupId, userKey) {
     return Gateway.call('leaveGroup', { groupId, userKey });
@@ -109,8 +115,8 @@ const Gateway = {
   },
 
   // ---- 個人帳號 ----
-  registerAccount(userKey, displayName, password) {
-    return Gateway.call('registerAccount', { userKey, displayName, password });
+  registerAccount(userKey, loginId, displayName, password) {
+    return Gateway.call('registerAccount', { userKey, loginId, displayName, password });
   },
   syncPersonalProgress(userKey, records) {
     return Gateway.call('syncPersonalProgress', { userKey, records });
@@ -123,7 +129,9 @@ const Gateway = {
   adminOverview(userKey) {
     return Gateway.call('adminOverview', { userKey });
   },
-  adminResetPassword(userKey, displayName, newPassword) {
-    return Gateway.call('adminResetPassword', { userKey, displayName, newPassword });
+  adminResetPassword(userKey, loginId, displayName, newPassword) {
+    const params = { userKey, loginId, newPassword };
+    if (displayName) params.displayName = displayName;
+    return Gateway.call('adminResetPassword', params);
   },
 };

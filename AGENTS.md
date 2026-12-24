@@ -28,7 +28,7 @@
 
 ## 有聲聖經 playlist（2026-12-22 新增）
 
-- 當天 `readingText` 解析出的全部章節視為一份 playlist；章節按鈕代表「從本章開始連播到今日範圍結束」，另提供「連續播放全部」從第 1 章開始。
+- 當天 `readingText` 解析出的全部章節視為一份 playlist；章節按鈕代表「從本章開始連播到今日範圍結束」，另提供「連續播放全部」從第 1 章開始。今日頁「連續播放全部」按鈕渲染於讀經內容卡右側的 `#playAllSlot`（窄螢幕自動換行靠右，不擠壓標題）；月曆明細等無 slot 的容器仍沿用獨立 `playlist-controls` 控制盒。播放狀態刷新需同時查找容器內與 slot 內的 `.playlist-all`。
 - `AudioPlayer` 以 `playlist` / `playlistKey` / `playlistIndex` / `playToken` 管理連播；`ended` 自動載入下一章，最後一章結束後停留於原章，不循環。
 - `playToken` 用於避免快速切章、停止或重新播放時，舊 async 播放流程覆蓋新狀態；修改播放流程時不得移除此保護。
 - 高亮 callback 格式為 `(chapterKey, verseIndex|null)`；重新渲染同一 playlist 的經文容器時需重新接上 callback，避免離開再回頁後高亮失效。
@@ -118,3 +118,12 @@
 - 前端小組統計需支援搜尋、排序、CSV、月度明細、成員明細與近 30 天趨勢圖；所有小組名稱、成員姓名與日期插入 HTML 前必須 escape。
 - 若後端尚未部署新版而未回傳 `groupStats`，前端需顯示後端更新提示並保留舊版小組人數總覽，不得直接失效。
 - 修改管理專區後需執行 `%TEMP%` 的 `test-admin-static.cjs`、後端 mock `test-admin-group-stats.cjs` 與瀏覽器驗證。
+
+## 帳號制度 loginId（2026-12-24 新增，詳見 AUTH_DESIGN.md）
+
+- 身份三層：`userKey`（裝置/帳號主 key）＋ `loginId`（全域唯一、註冊後不可改、唯一登入憑證）＋ `displayName`（可重複、純顯示）。
+- RegisteredUsers loginId 存 H 欄（第 8 欄，附加不插入）；Members loginId 存 G 欄（第 7 欄）。`effectiveLoginId_` 在 H 欄空白時以 displayName 推導，免強制遷移。
+- `claimIdentity` 優先 loginId，僅 displayName 時要求全域唯一匹配；`registerAccount` 缺 loginId 時以 displayName 推導；`setPassword` 可為舊列補登一次 loginId。
+- `joinGroup`/`reconcileSameDisplayName_`：既有同名成員已有 loginId 且與加入者不同時跳過 legacy 搬移；guest（無 loginId）不受密碼閘門影響。
+- 前端 `memberLabel(m)` 渲染 `顯示名 (@loginId)`；登入頁為帳號 ID＋密碼，含建立帳號表單與 guest 備份提示。
+- 測試：`node tools/test-auth-regime.cjs`（48 項）、`test-accounts-matrix.cjs`、`test-join-leave-matrix.cjs` 皆須全過；修改後端需重新部署 Apps Script `/exec`。

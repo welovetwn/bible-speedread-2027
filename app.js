@@ -11,6 +11,12 @@ function esc(s) {
   }[c]));
 }
 
+// 成員顯示名：已綁定帳號的成員加註 @loginId 消歧義（guest 無 loginId）
+function memberLabel(m) {
+  const name = m.displayName || '';
+  return m.loginId ? name + ' (@' + m.loginId + ')' : name;
+}
+
 let toastTimer = null;
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -89,7 +95,13 @@ async function renderChaptersInto(entry, container) {
     const keys = items.map(item => item.ref.bookCode + '-' + item.ref.chapter);
     const highlightCallback = (chapterKey, verseIdx) => highlightVerse(container, chapterKey, verseIdx);
     if (AudioPlayer.isPlaylist(keys)) AudioPlayer.onHighlight = highlightCallback;
-    const playlistHeader = chapters.length > 1
+    // 連續播放全部：今日頁改放讀經內容卡的 playAllSlot；無 slot 的頁面（月曆明細）沿用獨立控制盒
+    const playAllSlot = document.getElementById('playAllSlot');
+    const useSlot = !!(playAllSlot && chapters.length > 1);
+    if (useSlot) {
+      playAllSlot.innerHTML = '<button type="button" class="btn playlist-all" aria-label="從第 1 章開始連續播放全部">▶ 連續播放全部</button>';
+    }
+    const playlistHeader = !useSlot && chapters.length > 1
       ? '<div class="box playlist-controls"><div class="playlist-copy"><strong>有聲聖經連續播放</strong>' +
         '<div class="muted">共 ' + chapters.length + ' 章；從任一章開始會自動接續播完今日範圍。</div></div>' +
         '<button type="button" class="btn playlist-all" aria-label="從第 1 章開始連續播放全部">▶ 連續播放全部</button></div>'
@@ -110,7 +122,8 @@ async function renderChaptersInto(entry, container) {
       await AudioPlayer.playPlaylist(items, index, highlightCallback);
     }
 
-    const playAllBtn = container.querySelector('.playlist-all');
+    const playAllBtn = container.querySelector('.playlist-all') ||
+      (playAllSlot && playAllSlot.querySelector('.playlist-all'));
     if (playAllBtn) {
       playAllBtn.addEventListener('click', async () => {
         if (AudioPlayer.isPlaylist(keys) && AudioPlayer.chapterKey && !(AudioPlayer.el && AudioPlayer.el.ended)) {
@@ -169,7 +182,8 @@ function refreshPlayButtons(container) {
   if (!container || !container.isConnected) return;
   const keys = [...container.querySelectorAll('.play-btn')].map(btn => btn.dataset.key);
   const inPlaylist = AudioPlayer.isPlaylist(keys);
-  const playAllBtn = container.querySelector('.playlist-all');
+  const playAllBtn = container.querySelector('.playlist-all') ||
+    (document.getElementById('playAllSlot') && document.getElementById('playAllSlot').querySelector('.playlist-all'));
   if (playAllBtn) {
     let text = '▶ 連續播放全部';
     if (inPlaylist && AudioPlayer.chapterKey) {
@@ -214,6 +228,7 @@ async function adoptLogin(claimed) {
   const wasInGroup = id.groupId;
   Store.patchIdentity({
     userKey: claimed.userKey,
+    loginId: claimed.loginId || null,
     displayName: claimed.displayName,
     hasPairPassword: true,
     keyAdopted: !!switching,
@@ -264,10 +279,14 @@ const Views = {
       html += '<p style="margin:0">這一天沒有安排讀經內容</p>' +
         '<p class="muted" style="font-size:13px;margin:6px 0 0">計劃期間 ' + plan.startDate + '～' + plan.endDate + '</p>';
     } else {
-      html += '<div class="muted" style="font-size:13px">第 ' + entry.dayNumber + ' 天／共 ' + plan.totalDays + ' 天</div>' +
+      html += '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">' +
+        '<div style="flex:1;min-width:150px">' +
+        '<div class="muted" style="font-size:13px">第 ' + entry.dayNumber + ' 天／共 ' + plan.totalDays + ' 天</div>' +
         '<div style="font-size:22px;font-weight:700;margin:4px 0">' + esc(entry.readingText) + '</div>' +
         (entry.chapterCount ? '<div class="muted" style="font-size:13px">章數：' + entry.chapterCount + '</div>' : '') +
-        (entry.note ? '<div class="muted" style="font-size:13px">備註：' + esc(entry.note) + '</div>' : '');
+        (entry.note ? '<div class="muted" style="font-size:13px">備註：' + esc(entry.note) + '</div>' : '') +
+        '</div>' +
+        '<div id="playAllSlot" style="flex-shrink:0;margin-left:auto"></div></div>';
     }
     html += '</div>';
 
@@ -578,12 +597,13 @@ const Views = {
         '<div class="box"><h2>加入小組</h2>' +
         '<input type="text" id="inviteInput" aria-label="邀請碼" style="width:100%" placeholder="邀請碼（8 碼，請向區長索取）" maxlength="8">' +
         '<div id="pwClaimBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--accent,#7a3b1e);border-radius:8px">' +
-        '<p style="margin:0 0 6px;font-size:14px"><strong>此顯示名稱已設定登入密碼</strong><br><span class="muted" style="font-size:13px">若您在其他裝置使用過同一身份，請輸入當初設定的登入密碼，即可還原雲端進度並在多裝置共用</span></p>' +
+        '<p style="margin:0 0 6px;font-size:14px"><strong>此名稱對應的帳號已設定密碼</strong><br><span class="muted" style="font-size:13px">若您在其他裝置使用過同一帳號，請輸入當初設定的密碼，即可還原雲端進度並在多裝置共用</span></p>' +
         '<input type="password" id="claimPwInput" aria-label="登入密碼" style="width:100%" placeholder="登入密碼（至少 6 個字）">' +
         '</div>' +
         '<div class="row" style="margin-top:8px"><button class="btn" id="joinGroupBtn">加入小組</button></div>' +
         '<p class="muted" style="font-size:13px">小組由區長事先建立，請向區長索取邀請碼</p>' +
-        '<p class="muted" style="font-size:13px"><strong>手機和電腦都要用？</strong>在原裝置的「設定 → 管理 → 登入密碼」設定密碼，新裝置加入時輸入同一密碼即可共用身份與進度</p></div>';
+        ((id && id.loginId) ? '<p class="muted" style="font-size:13px">目前以帳號 <strong>' + esc(id.loginId) + '</strong> 加入（' + esc(id.displayName || '') + '）</p>' :
+        '<p class="muted" style="font-size:13px"><strong>手機和電腦都要用？</strong>先到「設定 → 帳號」登入或建立帳號，再加入小組；之後新裝置用帳號 ID＋密碼即可還原。未登入加入為訪客模式，換裝置需以相同顯示名稱加入才能還原進度。</p>') + '</div>';
       view.innerHTML = html;
 
       document.getElementById('joinGroupBtn').addEventListener('click', () => groupAction(async () => {
@@ -594,16 +614,25 @@ const Views = {
         const pwBox = document.getElementById('pwClaimBox');
         const pw = document.getElementById('claimPwInput').value.trim();
         // 已要求密碼且已填寫：先驗證密碼取回原始 userKey，再以原始身份加入
+        let loginId = (id && id.loginId) || '';
         if (pwBox.style.display !== 'none' && pw) {
-          const claimed = await Gateway.claimIdentity(name, pw);
-          Store.patchIdentity({ userKey: claimed.userKey, hasPairPassword: true, keyAdopted: true });
+          let claimed;
+          try {
+            claimed = await Gateway.claimIdentity(name, pw);
+          } catch (e) {
+            if (/尚未註冊/.test(e.message)) {
+              claimed = await Gateway.call('claimIdentity', { displayName: name, password: pw });
+            } else { throw e; }
+          }
+          await adoptLogin(claimed);
+          loginId = claimed.loginId || loginId;
         }
         const userKey = Store.ensureUserKey();
-        const r = await Gateway.joinGroup(code, userKey, name);
+        const r = await Gateway.joinGroup(code, userKey, name, loginId);
         if (r.requirePassword) {
           pwBox.style.display = '';
           document.getElementById('claimPwInput').focus();
-          throw new Error('此顯示名稱已設定登入密碼，請輸入密碼後再按一次「加入小組」');
+          throw new Error('此帳號已被註冊，請先到「設定 → 帳號」登入正確的帳號後再加入');
         }
         const info = await Gateway.groupInfo(code, userKey).catch(() => null);
         Store.patchIdentity({ displayName: name, groupId: code, groupName: (info && info.groupName) || code, shareReadingProgress: true });
@@ -620,6 +649,7 @@ const Views = {
     const shareOn = id.shareReadingProgress !== false;
     html += '<div class="box"><strong style="font-size:17px">' + esc((id.displayName || '未命名成員') + '@' + (id.groupName || '我的小組')) + '</strong>' +
       '<div class="muted" style="font-size:13px">邀請碼：' + esc(id.groupId) + '（分享給組員即可加入）</div>' +
+      (!(id.hasPairPassword) ? '<div class="muted" style="font-size:13px;margin-top:4px">您尚未註冊帳號——換裝置需以相同顯示名稱加入才能還原進度；建議到「設定 → 帳號」建立帳號。</div>' : '') +
       '<div class="row" style="margin-top:8px">' +
       '<button class="btn" id="groupRefresh">重新整理</button></div>' +
       '<div class="row" style="margin-top:8px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer">' +
@@ -697,13 +727,13 @@ const Views = {
         (b.sharing ? b.totalCompleted : -1) - (a.sharing ? a.totalCompleted : -1));
       out += '<div class="box"><strong>成員進度</strong>' + sorted.map(m => {
         if (!m.sharing) {
-          return '<div class="member-row"><span>' + esc(m.displayName) + '</span><span class="muted" style="font-size:13px">🔒 未分享進度</span></div>';
+          return '<div class="member-row"><span>' + esc(memberLabel(m)) + '</span><span class="muted" style="font-size:13px">🔒 未分享進度</span></div>';
         }
         const yf = plan.totalDays ? m.totalCompleted / plan.totalDays : 0;
         const mc = m.monthlyCompleted[monthKey] || 0;
         const mf = monthTotal ? mc / monthTotal : 0;
         return '<div class="member-row" style="flex-direction:column;align-items:stretch;gap:4px">' +
-          '<strong>' + esc(m.displayName) + '</strong>' +
+          '<strong>' + esc(memberLabel(m)) + '</strong>' +
           '<div class="row" style="justify-content:space-between;font-size:13px"><span class="muted">年度</span><span>' + m.totalCompleted + '/' + plan.totalDays + ' 天・' + pct(yf) + '</span></div>' +
           '<div class="progress"><div style="width:' + Math.round(yf * 100) + '%"></div></div>' +
           '<div class="row" style="justify-content:space-between;font-size:13px"><span class="muted">本月</span><span>' + mc + '/' + monthTotal + ' 天・' + pct(mf) + '</span></div>' +
@@ -718,7 +748,7 @@ const Views = {
         '<button class="btn ghost" id="gsToday">今天</button>' +
         '<button class="btn ghost" id="gsNext">後一天</button></div>' +
         gs.members.map(m =>
-          '<div class="member-row"><span>' + icon(m.status) + '</span><span style="flex:1">' + esc(m.displayName) + '</span></div>'
+          '<div class="member-row"><span>' + icon(m.status) + '</span><span style="flex:1">' + esc(memberLabel(m)) + '</span></div>'
         ).join('') +
         '<div class="muted" style="font-size:12px;margin-top:6px">✅ 完成　🔶 努力中　🔒 未分享</div></div>';
       return out;
@@ -935,7 +965,7 @@ const Views = {
     loadMessages();
   },
 
-  // ---------- 登入 / 登出 ----------
+  // ---------- 登入 / 註冊 ----------
   login() {
     ++renderSeq;
     const id = Store.getIdentity() || {};
@@ -943,19 +973,28 @@ const Views = {
     let html = '<h1>帳號</h1>';
     if (loggedIn) {
       html += '<div class="box"><h2>已登入</h2>' +
-        '<p style="font-size:17px;margin:4px 0"><strong>' + esc(id.displayName || '') + '</strong></p>' +
-        '<p class="muted" style="font-size:13px">個人進度會自動備份到雲端，換裝置登入即可還原。</p>' +
+        '<p style="font-size:17px;margin:4px 0"><strong>' + esc(id.displayName || '') + '</strong>' +
+        (id.loginId ? ' <span class="muted" style="font-size:14px">(@' + esc(id.loginId) + ')</span>' : '') + '</p>' +
+        '<p class="muted" style="font-size:13px">個人進度會自動備份到雲端，換裝置用帳號 ID＋密碼登入即可還原。</p>' +
         '<div class="row" style="margin-top:10px"><button class="btn" id="logoutBtn" style="background:#c62828">登出</button>' +
         '<button class="btn ghost" id="backBtn">返回</button></div></div>';
     } else {
       html += '<div class="box"><h2>登入帳號</h2>' +
-        '<div class="row"><input type="text" id="loginName" aria-label="顯示名稱" placeholder="顯示名稱" value="' + esc(id.displayName || '') + '" style="flex:1"></div>' +
-        '<div class="row" style="margin-top:8px"><input id="loginPw" type="password" aria-label="密碼" placeholder="密碼" style="flex:1"></div>' +
+        '<div class="row"><input type="text" id="loginIdInput" aria-label="帳號 ID" placeholder="帳號 ID" value="' + esc(id.loginId || '') + '" style="flex:1" autocomplete="username"></div>' +
+        '<div class="row" style="margin-top:8px"><input id="loginPw" type="password" aria-label="密碼" placeholder="密碼" style="flex:1" autocomplete="current-password"></div>' +
         '<div class="row" style="margin-top:10px"><button class="btn" id="loginSubmit">登入</button></div>' +
         '<div id="loginMsg" class="muted" style="font-size:13px;margin-top:8px"></div>' +
-        '<div id="registerBox" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--accent,#2e7d32);border-radius:8px">' +
-        '<p style="margin:0 0 8px;font-size:13px">此名稱尚未註冊。要以這組名稱與密碼<strong>建立新帳號</strong>嗎？此裝置上现有的記錄會自動帶入。</p>' +
-        '<div class="row"><button class="btn" id="registerSubmit">建立新帳號</button></div></div></div>';
+        '<div class="row" style="margin-top:8px"><button class="btn ghost" id="showRegister">還沒有帳號？建立新帳號</button></div>' +
+        '<p class="muted" style="font-size:13px;margin:8px 0 0">尚未登入時，進度只保存在這台裝置；註冊帳號或加入小組後才會雲端備份。忘記密碼請聯絡小組管理員重設。</p></div>' +
+        '<div class="box" id="registerBox" style="display:none"><h2>建立新帳號</h2>' +
+        '<div class="row"><input type="text" id="regLoginId" aria-label="帳號 ID" placeholder="帳號 ID（登入用，不可修改）" style="flex:1" autocomplete="off"></div>' +
+        '<p class="muted" style="font-size:12px;margin:4px 0 0">3–32 字，可用中英文、數字、. _ -；與顯示名稱不同，別人可用相同顯示名稱</p>' +
+        '<div class="row" style="margin-top:8px"><input type="text" id="regDisplayName" aria-label="顯示名稱" placeholder="顯示名稱（小組成員看到的名字）" value="' + esc(id.displayName || '') + '" style="flex:1"></div>' +
+        '<div class="row" style="margin-top:8px"><input id="regPw" type="password" aria-label="密碼" placeholder="密碼（至少 6 個字）" style="flex:1" autocomplete="new-password"></div>' +
+        '<div class="row" style="margin-top:8px"><input id="regPw2" type="password" aria-label="確認密碼" placeholder="確認密碼" style="flex:1" autocomplete="new-password"></div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn" id="registerSubmit">建立帳號</button>' +
+        '<button class="btn ghost" id="hideRegister">取消</button></div>' +
+        '<p class="muted" style="font-size:13px;margin:8px 0 0">註冊後這台裝置的既有記錄會自動帶入帳號並雲端備份。</p></div>';
     }
     view.innerHTML = html;
 
@@ -966,7 +1005,7 @@ const Views = {
       if (!confirm('登出後此裝置回到未登入狀態。您的記錄已保存在雲端，下次登入可還原。確定登出？')) return;
       Store.patchIdentity({
         userKey: 'web-' + uuid(),
-        displayName: null, groupId: null, groupName: null,
+        loginId: null, displayName: null, groupId: null, groupName: null,
         hasPairPassword: false, keyAdopted: false, shareReadingProgress: true, isAdmin: false,
       });
       toast('已登出');
@@ -975,45 +1014,84 @@ const Views = {
 
     const msg = document.getElementById('loginMsg');
     const submit = document.getElementById('loginSubmit');
-    if (submit) submit.addEventListener('click', async () => {
-      const name = document.getElementById('loginName').value.trim();
-      const pw = document.getElementById('loginPw').value;
-      if (!name) { msg.textContent = '請填寫顯示名稱'; return; }
-      if (!pw || pw.trim().length === 0) { msg.textContent = '請輸入密碼'; return; }
+
+    async function doLogin(loginIdValue, pwValue, viaDisplayName) {
       submit.disabled = true;
       msg.textContent = '登入中…（Apps Script 冷啟動可能需 10–20 秒）';
       try {
-        const claimed = await Gateway.claimIdentity(name, pw.trim());
+        let claimed;
+        try {
+          claimed = await Gateway.claimIdentity(loginIdValue, pwValue);
+        } catch (e) {
+          // 過渡期相容：loginId 查無時，以輸入值當 displayName 再試一次（限單一匹配）
+          if (!viaDisplayName && /尚未註冊/.test(e.message)) {
+            claimed = await Gateway.call('claimIdentity', { displayName: loginIdValue, password: pwValue });
+          } else {
+            throw e;
+          }
+        }
         await adoptLogin(claimed);
         toast('已登入，雲端記錄已還原');
         location.hash = '#/today';
       } catch (e) {
         if (/尚未註冊/.test(e.message)) {
           msg.textContent = '';
-          document.getElementById('registerBox').style.display = '';
+          const box = document.getElementById('registerBox');
+          if (box) box.style.display = '';
+          const regId = document.getElementById('regLoginId');
+          if (regId && !regId.value) regId.value = loginIdValue;
         } else {
           msg.textContent = e.message;
         }
       } finally {
         submit.disabled = false;
       }
+    }
+
+    if (submit) submit.addEventListener('click', () => {
+      const loginIdValue = document.getElementById('loginIdInput').value.trim();
+      const pw = document.getElementById('loginPw').value;
+      if (!loginIdValue) { msg.textContent = '請填寫帳號 ID'; return; }
+      if (!pw || pw.trim().length === 0) { msg.textContent = '請輸入密碼'; return; }
+      doLogin(loginIdValue, pw, false);
+    });
+
+    const showReg = document.getElementById('showRegister');
+    if (showReg) showReg.addEventListener('click', () => {
+      const box = document.getElementById('registerBox');
+      box.style.display = '';
+      const regId = document.getElementById('regLoginId');
+      const loginIdValue = document.getElementById('loginIdInput').value.trim();
+      if (regId && !regId.value && loginIdValue) regId.value = loginIdValue;
+      regId && regId.focus();
+    });
+    const hideReg = document.getElementById('hideRegister');
+    if (hideReg) hideReg.addEventListener('click', () => {
+      document.getElementById('registerBox').style.display = 'none';
     });
     const regSubmit = document.getElementById('registerSubmit');
     if (regSubmit) regSubmit.addEventListener('click', async () => {
-      const name = document.getElementById('loginName').value.trim();
-      const pw = document.getElementById('loginPw').value.trim();
+      const loginIdValue = document.getElementById('regLoginId').value.trim();
+      const name = document.getElementById('regDisplayName').value.trim();
+      const pw = document.getElementById('regPw').value;
+      const pw2 = document.getElementById('regPw2').value;
+      const regMsg = msg;
+      if (!loginIdValue) { regMsg.textContent = '請填寫帳號 ID'; return; }
+      if (!name) { regMsg.textContent = '請填寫顯示名稱'; return; }
+      if (pw.length < 6) { regMsg.textContent = '密碼至少 6 個字'; return; }
+      if (pw !== pw2) { regMsg.textContent = '兩次密碼不一致'; return; }
       regSubmit.disabled = true;
-      msg.textContent = '建立帳號中…';
+      regMsg.textContent = '建立帳號中…';
       try {
         const userKey = Store.ensureUserKey(); // 綁定目前 key——本機進度命名空間不變，無縫銜接
-        await Gateway.registerAccount(userKey, name, pw);
-        Store.patchIdentity({ displayName: name, hasPairPassword: true });
+        const reg = await Gateway.registerAccount(userKey, loginIdValue, name, pw);
+        Store.patchIdentity({ loginId: reg.loginId || loginIdValue, displayName: reg.displayName || name, hasPairPassword: true });
         Store.resetSynced(); // 讓個人雲端備份取得全部累積記錄
         await Sync.syncNow().catch(() => {});
         toast('帳號已建立，記錄已備份');
         location.hash = '#/today';
       } catch (e) {
-        msg.textContent = e.message;
+        regMsg.textContent = e.message;
       } finally {
         regSubmit.disabled = false;
       }
@@ -1088,7 +1166,7 @@ const Views = {
       return sortUsers(users).filter(u => {
         if (ctl.inactiveOnly && !inactiveUser(u)) return false;
         if (!q) return true;
-        const hay = [u.displayName || ''].concat(u.groups || []).join(' ').toLowerCase();
+        const hay = [u.displayName || '', u.loginId || ''].concat(u.groups || []).join(' ').toLowerCase();
         return hay.indexOf(q) >= 0;
       });
     }
@@ -1278,7 +1356,10 @@ const Views = {
     html += '<div class="box"><h2>重設使用者密碼</h2>' +
       '<p class="muted" style="font-size:13px">使用者忘記密碼時，在此直接重設。建議使用系統產生的暫時密碼，轉告本人後提醒登入自行修改。</p>' +
       '<div class="row"><select id="resetTarget" aria-label="選擇要重設密碼的使用者" style="flex:1">' +
-      sortUsers(users).map(u => '<option value="' + esc(u.displayName) + '">' + esc(u.displayName) + '</option>').join('') +
+      sortUsers(users).map(u => {
+        const label = u.displayName + (u.loginId ? ' (@' + u.loginId + ')' : '');
+        return '<option value="' + esc(u.loginId || u.displayName) + '">' + esc(label) + '</option>';
+      }).join('') +
       '</select></div>' +
       '<div class="row" style="margin-top:8px"><input type="password" id="resetNewPw" aria-label="新密碼" style="flex:1" autocomplete="new-password" placeholder="新密碼（至少 6 個字）">' +
       '<button class="btn ghost" id="toggleResetPw">顯示</button>' +
@@ -1307,7 +1388,7 @@ const Views = {
         const entries = monthEntries(u);
         return '<div class="admin-user' + (inactive ? ' inactive' : '') + '">' +
           '<div class="admin-user-head">' +
-          '<div class="admin-user-name"><strong>' + esc(u.displayName) + '</strong><span class="muted">' + esc((u.groups || []).join('、') || '未加入小組') + '</span></div>' +
+          '<div class="admin-user-name"><strong>' + esc(u.displayName) + (u.loginId ? ' <span class="muted" style="font-size:12px">(@' + esc(u.loginId) + ')</span>' : '') + '</strong><span class="muted">' + esc((u.groups || []).join('、') || '未加入小組') + '</span></div>' +
           '<div class="admin-user-stats"><strong>' + total + ' 天</strong><span class="' + (inactive ? 'admin-warn' : 'muted') + '">' + esc(fmtLast(u.lastActive)) + (inactive ? ' ⚠' : '') + '</span></div>' +
           '</div>' +
           '<div class="progress admin-progress"><div style="width:' + Math.max(pct, total ? 2 : 0) + '%;' + (inactive ? 'background:#c62828' : '') + '"></div></div>' +
@@ -1355,10 +1436,10 @@ const Views = {
             '</div></details>' : '') +
           '<details class="admin-monthly"><summary>成員明細（' + members.length + ' 人）</summary><div class="admin-member-list">' +
           members.map(m => {
-            if (!m.sharing) return '<div class="admin-member-row"><span>' + esc(m.displayName) + '</span><span class="muted">未分享進度</span></div>';
+            if (!m.sharing) return '<div class="admin-member-row"><span>' + esc(memberLabel(m)) + '</span><span class="muted">未分享進度</span></div>';
             const memberMonth = ((m.monthlyCompleted || {})[currentMonth]) || 0;
             const memberPrevMonth = ((m.monthlyCompleted || {})[previousMonth]) || 0;
-            return '<div class="admin-member-row"><span>' + esc(m.displayName) + '</span><span>本月 ' + memberMonth + ' 天・上月 ' + memberPrevMonth + ' 天・累計 ' + (m.totalCompleted || 0) + ' 天・' + esc(fmtLast(m.lastActive)) + '</span></div>';
+            return '<div class="admin-member-row"><span>' + esc(memberLabel(m)) + '</span><span>本月 ' + memberMonth + ' 天・上月 ' + memberPrevMonth + ' 天・累計 ' + (m.totalCompleted || 0) + ' 天・' + esc(fmtLast(m.lastActive)) + '</span></div>';
           }).join('') +
           '</div></details>' +
           '</div>';
@@ -1447,8 +1528,9 @@ const Views = {
       if (pw.length < 6) { msg.textContent = '新密碼至少 6 個字'; return; }
       if (!confirm('確定重設「' + target + '」的密碼？請將新密碼轉告本人。')) return;
       msg.textContent = '重設中…';
+      const targetUser = users.find(u => (u.loginId || u.displayName) === target);
       try {
-        await Gateway.adminResetPassword(id.userKey, target, pw);
+        await Gateway.adminResetPassword(id.userKey, target, targetUser ? targetUser.displayName : '', pw);
         msg.textContent = '已重設「' + target + '」的密碼，請轉告本人並提醒登入後自行修改';
         input.value = '';
       } catch (e) {
@@ -1501,8 +1583,8 @@ const Views = {
           '<div id="leaveConfirmBox" style="display:none;margin-top:10px;padding:10px;border:1px solid #c62828;border-radius:8px">' +
           '<p style="margin:0 0 6px;font-size:14px"><strong>退出前，請先抄下您的顯示名稱：</strong></p>' +
           '<div style="font-size:20px;font-weight:700;text-align:center;padding:8px;background:var(--bg);border-radius:6px;user-select:all">' + esc(id.displayName || '') + '</div>' +
-          '<p class="muted" style="font-size:13px;margin:8px 0">退出後您不再計入小組統計；<strong>個人累積進度完整保留</strong>（本機與雲端都不刪除），之後可帶著記錄重新加入本小組或加入其他小組。日後若要重新加入本小組，顯示名稱必須<strong>一模一樣</strong>（含空格、標點）才能還原雲端進度' +
-          ((id && id.hasPairPassword) ? '，並輸入您的<strong>登入密碼</strong>' : '') + '。若您在多台裝置使用同一身份，所有裝置都會一併退出。</p>' +
+          '<p class="muted" style="font-size:13px;margin:8px 0">退出後您不再計入小組統計；<strong>個人累積進度完整保留</strong>（本機與雲端都不刪除），之後可帶著記錄重新加入本小組或加入其他小組。已登入帳號可直接還原；訪客重新加入時顯示名稱必須<strong>一模一樣</strong>（含空格、標點）' +
+          ((id && id.hasPairPassword) ? '' : '，建議先到「設定 → 帳號」建立帳號') + '。若您在多台裝置使用同一帳號，所有裝置都會一併退出。</p>' +
           '<div class="row" style="margin-top:8px"><button class="btn" id="confirmLeaveBtn" style="background:#c62828">確定退出小組</button>' +
           '<button class="btn ghost" id="cancelLeaveBtn">取消</button></div></div></div>';
       }
@@ -1520,11 +1602,11 @@ const Views = {
           '<div class="row"><button class="btn" id="gotoAdmin">進入管理專區</button></div></div>';
       }
       html += '<div class="box"><h2>登入密碼</h2>' +
-        '<p class="muted" style="font-size:13px;margin-top:0">同一人在多台裝置使用（手機＋電腦）時，設定一組只有自己知道的密碼。之後在新裝置加入小組時輸入相同顯示名稱＋此密碼，即可自動還原身份與雲端進度。設定後，別人無法再用您的顯示名稱冒名加入。</p>' +
+        '<p class="muted" style="font-size:13px;margin-top:0">同一人在多台裝置使用（手機＋電腦）時，設定一組只有自己知道的密碼。之後在新裝置用「帳號 ID＋密碼」登入，即可自動還原身份與雲端進度。設定後，別人無法再冒用您的帳號。</p>' +
         ((id && id.hasPairPassword) ? '<div class="row" style="margin-bottom:8px"><input type="password" id="pairPwOld" aria-label="目前密碼" style="flex:1" placeholder="目前密碼"></div>' : '') +
         '<div class="row"><input type="password" id="pairPwInput" aria-label="' + ((id && id.hasPairPassword) ? '新密碼' : '登入密碼') + '" style="flex:1" placeholder="' + ((id && id.hasPairPassword) ? '新密碼' : '登入密碼') + '（至少 6 個字）">' +
         '<button class="btn" id="setPairPw">' + ((id && id.hasPairPassword) ? '修改密碼' : '設定密碼') + '</button></div>' +
-        ((id && id.hasPairPassword) ? '<p class="muted" style="font-size:13px">已設定登入密碼。請牢記；忘記密碼可請管理員在管理專區重設。</p>' : '<p class="muted" style="font-size:13px">尚未設定登入密碼。小組成員可在此設定；非成員請用「設定 → 帳號 → 登入 / 建立帳號」。</p>') +
+        ((id && id.hasPairPassword) ? '<p class="muted" style="font-size:13px">已設定登入密碼。請牢記；忘記密碼可請管理員在管理專區重設。</p>' : '<p class="muted" style="font-size:13px">尚未設定登入密碼。已註冊帳號可在此設定；未註冊請用「設定 → 帳號 → 登入 / 建立帳號」。</p>') +
         '</div>' +
         '<div class="box"><h2>後端 Endpoint</h2>' +
         '<input type="url" id="endpointInput" aria-label="後端 Endpoint" style="width:100%" placeholder="留空使用預設" value="' + esc(s.endpoint || '') + '">' +
@@ -1609,16 +1691,16 @@ const Views = {
     if (setPairPw) setPairPw.addEventListener('click', async () => {
       const pw = document.getElementById('pairPwInput').value.trim();
       if (pw.length < 6) { toast('登入密碼至少 6 個字'); return; }
-      if (!id.groupId) { toast('非小組成員請改用「登入 / 建立帳號」頁面'); return; }
+      if (!id.groupId && !id.hasPairPassword) { toast('未加入小組或未註冊帳號，請改用「登入 / 建立帳號」頁面'); return; }
       if (!id.displayName) { toast('請先設定顯示名稱'); return; }
       const btn = document.getElementById('setPairPw');
       btn.disabled = true;
       try {
         const oldPwEl = document.getElementById('pairPwOld');
-        await Gateway.setPassword(id.userKey, id.displayName, pw, oldPwEl ? oldPwEl.value.trim() : undefined);
+        await Gateway.setPassword(id.userKey, id.displayName, pw, oldPwEl ? oldPwEl.value.trim() : undefined, id.loginId);
         Store.patchIdentity({ hasPairPassword: true });
         document.getElementById('pairPwInput').value = '';
-        toast('登入密碼已設定，新裝置加入時輸入相同顯示名稱＋密碼即可還原');
+        toast('登入密碼已設定，新裝置用帳號 ID＋密碼即可還原');
         Views.settings();
       } catch (e) {
         toast('設定失敗：' + e.message);

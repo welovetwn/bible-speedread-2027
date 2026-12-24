@@ -48,13 +48,18 @@ function throws(name, fn, msgPart) {
 
 // ========== 1. 註冊 ==========
 reset();
-const reg = registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+const reg = registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
 check('1a. 註冊成功回傳 userKey', reg.userKey === 'keyA');
-throws('1b. 同名不可重複註冊', () => registerAccount_({ userKey: 'keyX', displayName: '老林', password: 'otherpw' }), '已註冊');
-throws('1c. 同 key 不可重複註冊', () => registerAccount_({ userKey: 'keyA', displayName: '別名', password: 'pw1234' }), '已註冊過');
+throws('1b. 同 loginId 不可重複註冊', () => registerAccount_({ userKey: 'keyX', loginId: 'laolin', displayName: '老林', password: 'otherpw' }), '帳號 ID');
+// loginId 制度：同 displayName 不同 loginId 可各自註冊
+const regSame = registerAccount_({ userKey: 'keyX', loginId: 'lin2', displayName: '老林', password: 'otherpw' });
+check('1b2. 同顯示名稱不同帳號 ID 可註冊', regSame.userKey === 'keyX' && regSame.loginId === 'lin2');
+throws('1c. 同 key 不可重複註冊', () => registerAccount_({ userKey: 'keyA', loginId: 'bianming', displayName: '別名', password: 'pw1234' }), '已註冊過');
 throws('1d. 密碼太短拒絕', () => registerAccount_({ userKey: 'keyY', displayName: '新人', password: 'ab' }), '至少 6');
 
 // ========== 2. 登入 claim 回傳成員資格 ==========
+reset(); // 清除 1b2 的同名測試帳號，恢復單一「老林」
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
 joinGroup_({ groupId: 'G1', userKey: 'keyA', displayName: '老林' });
 const claim = claimIdentity_({ displayName: '老林', password: 'pw1234' });
 check('2a. claim 回傳原始 userKey', claim.userKey === 'keyA');
@@ -63,8 +68,8 @@ throws('2c. 錯密碼拒絕', () => claimIdentity_({ displayName: '老林', pass
 
 // ========== 3. 個人雲端備份 ==========
 reset();
-registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
-registerAccount_({ userKey: 'keyB', displayName: '小美', password: 'pw5678' });
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyB', loginId: 'xiaomei', displayName: '小美', password: 'pw5678' });
 syncP('keyA', [['2027-01-01', 'COMPLETED', 100], ['2027-01-02', 'COMPLETED', 200]]);
 syncP('keyB', [['2027-01-01', 'NOT_COMPLETED', 150]]);
 check('3a. keyA 個人記錄 2 筆', personal('keyA').length === 2);
@@ -87,7 +92,7 @@ throws('4b. 未註冊 myPersonal 拒絕', () => myPersonalProgress_({ userKey: '
 
 // ========== 5. 新裝置還原全流程 ==========
 reset();
-registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
 syncP('keyA', [['2027-01-01', 'COMPLETED', 100], ['2027-01-02', 'COMPLETED', 200], ['2027-01-03', 'NOT_COMPLETED', 300]]);
 // 新裝置：claim → 拉取
 const c2 = claimIdentity_({ displayName: '老林', password: 'pw1234' });
@@ -97,7 +102,7 @@ check('5b. 狀態保真', restored.records.find(r => r.planDate === '2027-01-03'
 
 // ========== 6. 改密碼：註冊使用者無需小組成員 ==========
 reset();
-registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
 setPassword_({ userKey: 'keyA', displayName: '老林', password: 'newpass99', oldPassword: 'pw1234' });
 const c3 = claimIdentity_({ displayName: '老林', password: 'newpass99' });
 check('6a. 非成員也可改密碼並生效', c3.userKey === 'keyA');
@@ -106,13 +111,13 @@ throws('6c. 完全陌生 key 仍不可設密碼', () => setPassword_({ userKey: 
 
 // ========== 7. claim 無小組時 memberships 為空 ==========
 reset();
-registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
 const c4 = claimIdentity_({ displayName: '老林', password: 'pw1234' });
 check('7a. 無小組 memberships 空陣列', Array.isArray(c4.memberships) && c4.memberships.length === 0);
 
 // ========== 8. 資安強化：改密碼須驗舊密碼 ==========
 reset();
-registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
 throws('8a. 改密碼未提供舊密碼拒絕', () => setPassword_({ userKey: 'keyA', displayName: '老林', password: 'brandnew1' }), '目前密碼');
 throws('8b. 舊密碼錯誤拒絕', () => setPassword_({ userKey: 'keyA', displayName: '老林', password: 'brandnew1', oldPassword: 'wrong' }), '目前密碼');
 setPassword_({ userKey: 'keyA', displayName: '老林', password: 'brandnew1', oldPassword: 'pw1234' });
@@ -120,7 +125,7 @@ check('8c. 舊密碼正確可改', claimIdentity_({ displayName: '老林', passw
 
 // ========== 9. 資安強化：hash 版本化與透明升級 ==========
 reset();
-registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
 const ruRow = sheets['RegisteredUsers'].rows.find(r => r[0] === 'keyA');
 check('9a. 新註冊為 v2 迭代格式', ruRow[2].startsWith('v2$'), ruRow[2].slice(0, 14));
 // 模擬遷移前的舊版單輪 hash（sha256(salt::password)）
@@ -133,7 +138,7 @@ throws('9e. 升級後錯密碼仍拒絕', () => claimIdentity_({ displayName: '�
 
 // ========== 10. 資安強化：records 上限 500 ==========
 reset();
-registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
 joinGroup_({ groupId: 'G1', userKey: 'keyA', displayName: '老林' });
 const bigRecs = [];
 for (let i = 0; i < 501; i++) bigRecs.push({ planId: 'p', planDate: '2027-01-01', status: 'COMPLETED', updatedAt: i });
@@ -147,9 +152,9 @@ throws('11b. 改密碼 5 字拒絕', () => setPassword_({ userKey: 'keyA', displ
 
 // ========== 12. 管理者功能 ==========
 reset();
-registerAccount_({ userKey: 'adminKey', displayName: '區長', password: 'admin123' });
-registerAccount_({ userKey: 'keyA', displayName: '老林', password: 'pw1234' });
-registerAccount_({ userKey: 'keyB', displayName: '小美', password: 'pw5678' });
+registerAccount_({ userKey: 'adminKey', loginId: 'quzhang', displayName: '區長', password: 'admin123' });
+registerAccount_({ userKey: 'keyA', loginId: 'laolin', displayName: '老林', password: 'pw1234' });
+registerAccount_({ userKey: 'keyB', loginId: 'xiaomei', displayName: '小美', password: 'pw5678' });
 syncP('keyA', [['2027-01-01', 'COMPLETED', 100], ['2027-01-02', 'COMPLETED', 200], ['2027-02-05', 'COMPLETED', 300]]);
 syncP('keyB', [['2027-01-01', 'COMPLETED', 150], ['2027-01-02', 'NOT_COMPLETED', 160]]);
 throws('12a. 非管理員被拒', () => adminOverview_({ userKey: 'keyA' }), '管理者權限');
