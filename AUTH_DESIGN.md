@@ -36,6 +36,15 @@ Members：        groupId | userKey | displayName | shareReadingProgress | joine
 | 欄位 | 規則 |
 |---|---|
 | `loginId` | 全域唯一、**註冊後不可修改**。3–32 字，允許中英文、數字、`. _ -`；正規化 = trim + NFKC + Latin 字母轉小寫。登入唯一憑證（搭配密碼）。 |
+
+
+### 3.1 前端驗證與錯誤回饋（2026-12-24 定案）
+
+- 長度下限維持 3 字：**2 字中文姓名（如「小林」）不合法**，這是刻意取捨；重點是錯誤必須清楚回饋，而非放寬限制。
+- 前端 `validateLoginIdFormat()`（app.js）與後端 `normalizeLoginId_`/`requireLoginId_` 規則完全一致：trim → NFKC → 小寫；3–32 字；開頭中文/英文/數字，之後可含 `. _ -`。
+- 註冊表單：帳號 ID 欄**輸入中即時驗證**（`regLoginIdErr` 紅字），格式不合法時「建立帳號」不送後端；顯示名稱前端檢查 1–20 字。
+- **錯誤回饋位置原則**：表單的錯誤必須顯示在該表單盒內、操作按鈕旁。註冊盒有專屬 `#regMsg`（`role="alert"`），不得共用登入盒的 `#loginMsg`——曾因錯誤顯示在別的盒子導致使用者以為「沒有任何回饋」。
+- 登入欄位不做 loginId 格式阻擋：過渡期舊用戶可能以 2 字 displayName 登入（fallback）。
 | `displayName` | 1–20 字，可重複、可修改（透過 setPassword/改名流程）。僅作為群組內顯示與成員識別。 |
 | `userKey` | 帳號擁有者的「主裝置 key」；claim 登入後所有裝置共用此 key。 |
 | `role` | 維持試算表手動標記 `SuperAdmin`。 |

@@ -11,6 +11,19 @@ function esc(s) {
   }[c]));
 }
 
+// loginId 格式驗證：與後端 normalizeLoginId_ / requireLoginId_ 規則一致
+// （trim → NFKC → 小寫；3–32 字；開頭中英文或數字，之後可用 . _ -）
+// 回傳錯誤訊息字串；合法回傳 ''
+function validateLoginIdFormat(value) {
+  const normalized = String(value == null ? '' : value).trim().normalize('NFKC').toLowerCase();
+  const len = Array.from(normalized).length;
+  if (!len) return '請填寫帳號 ID';
+  if (len < 3) return '帳號 ID 至少 3 字；中文姓名若只有 2 字，請加數字或英文（例如 小明01）';
+  if (len > 32) return '帳號 ID 最多 32 字';
+  if (!/^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(normalized)) return '開頭須為中文、英文或數字，之後只能含中英文、數字與 . _ -（不可空白或特殊符號）';
+  return '';
+}
+
 // 成員顯示名：已綁定帳號的成員加註 @loginId 消歧義（guest 無 loginId）
 function memberLabel(m) {
   const name = m.displayName || '';
@@ -989,11 +1002,13 @@ const Views = {
         '<div class="box" id="registerBox" style="display:none"><h2>建立新帳號</h2>' +
         '<div class="row"><input type="text" id="regLoginId" aria-label="帳號 ID" placeholder="帳號 ID（登入用，不可修改）" style="flex:1" autocomplete="off"></div>' +
         '<p class="muted" style="font-size:12px;margin:4px 0 0">3–32 字，可用中英文、數字、. _ -；與顯示名稱不同，別人可用相同顯示名稱</p>' +
+        '<p id="regLoginIdErr" style="font-size:13px;margin:4px 0 0;color:#c62828;display:none"></p>' +
         '<div class="row" style="margin-top:8px"><input type="text" id="regDisplayName" aria-label="顯示名稱" placeholder="顯示名稱（小組成員看到的名字）" value="' + esc(id.displayName || '') + '" style="flex:1"></div>' +
         '<div class="row" style="margin-top:8px"><input id="regPw" type="password" aria-label="密碼" placeholder="密碼（至少 6 個字）" style="flex:1" autocomplete="new-password"></div>' +
         '<div class="row" style="margin-top:8px"><input id="regPw2" type="password" aria-label="確認密碼" placeholder="確認密碼" style="flex:1" autocomplete="new-password"></div>' +
         '<div class="row" style="margin-top:10px"><button class="btn" id="registerSubmit">建立帳號</button>' +
         '<button class="btn ghost" id="hideRegister">取消</button></div>' +
+        '<div id="regMsg" role="alert" style="font-size:14px;margin-top:8px;color:#c62828"></div>' +
         '<p class="muted" style="font-size:13px;margin:8px 0 0">註冊後這台裝置的既有記錄會自動帶入帳號並雲端備份。</p></div>';
     }
     view.innerHTML = html;
@@ -1069,19 +1084,38 @@ const Views = {
     if (hideReg) hideReg.addEventListener('click', () => {
       document.getElementById('registerBox').style.display = 'none';
     });
+    // 帳號 ID 即時驗證：輸入時立刻顯示格式錯誤，不必等後端回應
+    const regLoginIdEl = document.getElementById('regLoginId');
+    const regLoginIdErr = document.getElementById('regLoginIdErr');
+    if (regLoginIdEl && regLoginIdErr) {
+      regLoginIdEl.addEventListener('input', () => {
+        const err = regLoginIdEl.value.trim() ? validateLoginIdFormat(regLoginIdEl.value) : '';
+        regLoginIdErr.textContent = err;
+        regLoginIdErr.style.display = err ? '' : 'none';
+      });
+    }
     const regSubmit = document.getElementById('registerSubmit');
     if (regSubmit) regSubmit.addEventListener('click', async () => {
       const loginIdValue = document.getElementById('regLoginId').value.trim();
       const name = document.getElementById('regDisplayName').value.trim();
       const pw = document.getElementById('regPw').value;
       const pw2 = document.getElementById('regPw2').value;
-      const regMsg = msg;
-      if (!loginIdValue) { regMsg.textContent = '請填寫帳號 ID'; return; }
-      if (!name) { regMsg.textContent = '請填寫顯示名稱'; return; }
-      if (pw.length < 6) { regMsg.textContent = '密碼至少 6 個字'; return; }
-      if (pw !== pw2) { regMsg.textContent = '兩次密碼不一致'; return; }
+      const regMsgEl = document.getElementById('regMsg');
+      // 錯誤回饋顯示在註冊盒內（按鈕旁），而非上方登入盒——避免使用者看不到錯誤
+      const showRegErr = (text) => { regMsgEl.style.color = '#c62828'; regMsgEl.textContent = text; };
+      const showRegInfo = (text) => { regMsgEl.style.color = ''; regMsgEl.textContent = text; };
+      const loginIdErr = validateLoginIdFormat(loginIdValue);
+      if (loginIdErr) {
+        showRegErr(loginIdErr);
+        if (regLoginIdErr) { regLoginIdErr.textContent = loginIdErr; regLoginIdErr.style.display = ''; }
+        return;
+      }
+      if (!name) { showRegErr('請填寫顯示名稱'); return; }
+      if (Array.from(name).length > 20) { showRegErr('顯示名稱最多 20 字'); return; }
+      if (pw.length < 6) { showRegErr('密碼至少 6 個字'); return; }
+      if (pw !== pw2) { showRegErr('兩次密碼不一致'); return; }
       regSubmit.disabled = true;
-      regMsg.textContent = '建立帳號中…';
+      showRegInfo('建立帳號中…（Apps Script 冷啟動可能需 10–20 秒）');
       try {
         const userKey = Store.ensureUserKey(); // 綁定目前 key——本機進度命名空間不變，無縫銜接
         const reg = await Gateway.registerAccount(userKey, loginIdValue, name, pw);
@@ -1091,7 +1125,7 @@ const Views = {
         toast('帳號已建立，記錄已備份');
         location.hash = '#/today';
       } catch (e) {
-        regMsg.textContent = e.message;
+        showRegErr(e.message);
       } finally {
         regSubmit.disabled = false;
       }

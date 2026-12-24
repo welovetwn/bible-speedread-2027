@@ -56,6 +56,7 @@
 - `claimIdentity`：displayName+密碼驗證通過回傳原始 userKey（多裝置還原用）
 - `joinGroup` 回 `requirePassword:true` 表示該 displayName 已設密碼且 userKey 不符，前端須導向密碼輸入流程
 - 設計重點：一旦設定密碼，displayName 自動搬移（relink）對該身份失效——密碼是唯一接管憑證
+- 表單錯誤回饋必須顯示在該表單盒內按鈕旁（如註冊盒 `#regMsg`），不得共用其他盒子的訊息元素；loginId 前端驗證 `validateLoginIdFormat()` 須與後端規則一致，修改後端 loginId 規則時前端必須同步
 - 未設密碼的舊用戶沿用 legacy relink（遷移期行為）
 - 忘記密碼無自助重置：管理員在試算表刪除該列 passwordHash/salt 後由用戶重設
 - 部署注意：更新 Code.gs 後須在 Apps Script 編輯器手動執行一次 `setupSheets()` 建立 RegisteredUsers sheet；loginId 遷移為自動（部署後第一個請求觸發），詳見 backend repo AGENTS.md 與 AUTH_DESIGN.md
