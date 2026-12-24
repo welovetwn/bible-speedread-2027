@@ -58,7 +58,7 @@
 - 設計重點：一旦設定密碼，displayName 自動搬移（relink）對該身份失效——密碼是唯一接管憑證
 - 未設密碼的舊用戶沿用 legacy relink（遷移期行為）
 - 忘記密碼無自助重置：管理員在試算表刪除該列 passwordHash/salt 後由用戶重設
-- 部署注意：更新 Code.gs 後須在 Apps Script 編輯器手動執行一次 `setupSheets()` 建立 RegisteredUsers sheet
+- 部署注意：更新 Code.gs 後須在 Apps Script 編輯器手動執行一次 `setupSheets()` 建立 RegisteredUsers sheet；loginId 遷移為自動（部署後第一個請求觸發），詳見 backend repo AGENTS.md 與 AUTH_DESIGN.md
 
 # 加入/退出小組狀態機（2026-12-22 定版）
 

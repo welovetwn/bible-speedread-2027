@@ -156,5 +156,33 @@ const cold = claimIdentity_({ displayName: '陳老師', password: 'pw1234' });
 check('6a. 無 loginId 舊列以 displayName 可登入', cold.userKey === 'keyOld' && cold.loginId === '陳老師', JSON.stringify(cold));
 check('6b. 舊列 v1 hash 登入後升級 v2', sheets['RegisteredUsers'].rows[0][2].startsWith('v2$'));
 
+// ========== 7. 一次性自動遷移 migrateLoginIdsOnce_ ==========
+const propStore = {};
+global.PropertiesService = { getScriptProperties: () => ({
+  getProperty: (k) => propStore[k] === undefined ? null : propStore[k],
+  setProperty: (k, v) => { propStore[k] = String(v); },
+}) };
+reset();
+// 舊制資料：RegisteredUsers 7 欄無 loginId；Members 6 欄無 loginId
+sheets['RegisteredUsers'].rows.push(['keyU1', '陳老師', 'h', 's', 1, 1, '']);
+sheets['RegisteredUsers'].rows.push(['keyU2', 'ming', 'h', 's', 1, 1, '']);
+sheets['RegisteredUsers'].rows.push(['keyU3', 'ＭＩＮＧ', 'h', 's', 1, 1, '']); // NFKC 後與 ming 撞名
+sheets['RegisteredUsers'].rows.push(['keyU4', 'ab', 'h', 's', 1, 1, '']); // 推導不合法（<3 字）
+sheets['Members'].rows.push(['G1', 'keyU1', '陳老師', false, 1, 1]);
+sheets['Members'].rows.push(['G1', 'keyGuestX', '路人', false, 1, 1]); // 未註冊，無法回填
+migrateLoginIdsOnce_();
+const migRows = sheets['RegisteredUsers'].rows;
+check('7a. 遷移回填 loginId', migRows[0][7] === '陳老師' && migRows[1][7] === 'ming');
+check('7b. 撞名列保留空白（先入者贏）', !migRows[2][7], JSON.stringify(migRows[2]));
+check('7c. 推導不合法保留空白', !migRows[3][7]);
+const migMembers = sheets['Members'].rows;
+check('7d. Members 依 userKey 回填', migMembers[0][6] === '陳老師', JSON.stringify(migMembers[0]));
+check('7e. 未註冊成員不回填', migMembers[1][6] === undefined || migMembers[1][6] === '');
+// 旗標防重入：手改資料後再跑不得覆寫
+migRows[0][7] = 'manual.fix';
+migrateLoginIdsOnce_();
+check('7f. 第二次執行為 no-op（旗標生效）', sheets['RegisteredUsers'].rows[0][7] === 'manual.fix');
+check('7g. 遷移旗標已寫入', !!propStore['loginIdMigrationV1Done']);
+
 console.log('\n=== ' + pass + ' passed, ' + fail + ' failed ===');
 process.exit(fail ? 1 : 0);
