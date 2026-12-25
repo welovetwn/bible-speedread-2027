@@ -328,7 +328,7 @@ const Views = {
       (stats.unreportedDueDays ? '<br>逾期未回報 ' + stats.unreportedDueDays + ' 天' : '') +
       '</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn ghost" id="syncMonthBtn">回報進度</button>' +
-      '<span class="muted" style="font-size:12px">將本月已回報紀錄上傳至小組</span></div>' +
+      '<span class="muted" style="font-size:12px">將本月讀紀錄上傳至小組</span></div>' +
       '<div id="syncMonthMsg" class="muted" style="font-size:13px;margin-top:4px"></div></div>';
 
     view.innerHTML = html;
@@ -434,7 +434,7 @@ const Views = {
         '<span class="row" style="margin:0;flex-shrink:0;margin-left:auto">' +
         '<button class="btn" id="calReportDone">速讀已完成</button>' +
         '<button class="btn ghost" id="calReportNotDone">尚未完成</button>' +
-        '<button class="btn ghost" id="calOpenToday">在聖經頁開啟</button></span></div>' +
+        '<button class="btn ghost" id="calOpenToday">現在來讀經</button></span></div>' +
         '<div style="font-size:20px;font-weight:700;margin:6px 0">' + esc(selEntry.readingText) + '</div>' +
         '<div class="muted" style="font-size:13px">第 ' + selEntry.dayNumber + ' 天' +
         (selEntry.chapterCount ? '・章數：' + selEntry.chapterCount : '') + '・狀態：' + statusText(selStatus) + '</div>';
@@ -443,7 +443,7 @@ const Views = {
     html += '<div class="status-legend" aria-label="月曆狀態圖例">' +
       '<span class="legend-chip legend-done"><span aria-hidden="true">✓</span> 已完成</span>' +
       '<span class="legend-chip legend-notdone"><span aria-hidden="true">!</span> 明確回報未完成</span>' +
-      '<span class="legend-chip legend-has"><span aria-hidden="true">讀</span> 有安排，尚未回報</span>' +
+      '<span class="legend-chip legend-has"><span aria-hidden="true">讀</span> 還沒讀</span>' +
       '</div>' +
       '<p class="muted" style="font-size:13px">鍵盤操作：方向鍵移動日期，Enter 或空白鍵選取；PageUp / PageDown 切換月份。</p>';
 
@@ -611,18 +611,21 @@ const Views = {
         '<input type="text" id="displayNameInput" aria-label="顯示名稱" style="width:100%" placeholder="小組成員看到的名字" value="' + esc((id && id.displayName) || '') + '">' +
         '<p class="muted" style="font-size:13px">重新安裝或換裝置時，用相同且唯一的顯示名稱重新加入，可還原雲端進度</p></div>' +
         '<div class="box"><h2>加入小組</h2>' +
-        '<input type="text" id="inviteInput" aria-label="邀請碼" style="width:100%" placeholder="邀請碼（8 碼，請向區長索取）" maxlength="8" value="' + esc(Store.getSettings().inviteCode || '') + '">' +
+        '<input type="text" id="inviteInput" aria-label="邀請碼" style="width:100%" placeholder="邀請碼" maxlength="8" value="' + esc(Store.getSettings().inviteCode || '') + '">' +
         '<div id="pwClaimBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--accent,#7a3b1e);border-radius:8px">' +
         '<p style="margin:0 0 6px;font-size:14px"><strong>此名稱對應的帳號已設定密碼</strong><br><span class="muted" style="font-size:13px">若您在其他裝置使用過同一帳號，請輸入當初設定的密碼，即可還原雲端進度並在多裝置共用</span></p>' +
         '<input type="password" id="claimPwInput" aria-label="登入密碼" style="width:100%" placeholder="登入密碼（至少 6 個字）">' +
         '</div>' +
         '<div class="row" style="margin-top:8px"><button class="btn" id="joinGroupBtn">加入小組</button></div>' +
-        '<p class="muted" style="font-size:13px">小組由區長事先建立，請向區長索取邀請碼</p>' +
         ((id && id.loginId) ? '<p class="muted" style="font-size:13px">目前以帳號 <strong>' + esc(id.loginId) + '</strong> 加入（' + esc(id.displayName || '') + '）</p>' :
         '<p class="muted" style="font-size:13px"><strong>手機和電腦都要用？</strong>先到「設定 → 帳號」登入或建立帳號，再加入小組；之後新裝置用帳號 ID＋密碼即可還原。未登入加入為訪客模式，換裝置需以相同顯示名稱加入才能還原進度。</p>') + '</div>';
       view.innerHTML = html;
 
-      document.getElementById('joinGroupBtn').addEventListener('click', () => groupAction(async () => {
+      document.getElementById('joinGroupBtn').addEventListener('click', () => {
+        const joinBtn = document.getElementById('joinGroupBtn');
+        if (joinBtn.disabled) return;
+        joinBtn.disabled = true;
+        groupAction(async () => {
         const name = document.getElementById('displayNameInput').value.trim();
         const code = document.getElementById('inviteInput').value.trim().toUpperCase();
         if (!name) throw new Error('請先填寫顯示名稱');
@@ -656,7 +659,8 @@ const Views = {
         Store.resetSynced(); // 讓累積至今的記錄全部帶進新小組
         await Sync.syncNow().catch(() => {});
         toast(r.relinked ? '已加入，並還原先前的雲端進度' : '已加入小組');
-      }));
+        }).finally(() => { joinBtn.disabled = false; });
+      });
       return;
     }
 
@@ -685,7 +689,12 @@ const Views = {
         toast('設定失敗：' + err.message);
       }
     });
-    document.getElementById('groupRefresh').addEventListener('click', () => loadGroupData(true));
+    document.getElementById('groupRefresh').addEventListener('click', () => {
+      const btn = document.getElementById('groupRefresh');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      loadGroupData(true).finally(() => { btn.disabled = false; });
+    });
 
     // 進入頁面自動載入
     loadGroupData(false);
@@ -973,7 +982,12 @@ const Views = {
       }
     });
 
-    document.getElementById('msgRefresh').addEventListener('click', loadMessages);
+    document.getElementById('msgRefresh').addEventListener('click', () => {
+      const btn = document.getElementById('msgRefresh');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      Promise.resolve(loadMessages()).finally(() => { btn.disabled = false; });
+    });
     sendBtn.addEventListener('click', async () => {
       const body = input.value.trim();
       if (!body) { toast('留言內容不能空白'); return; }
@@ -1754,7 +1768,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.060（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.062（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';
