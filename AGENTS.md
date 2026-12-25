@@ -6,6 +6,7 @@
 
 - 本地測試：`npx serve -l 8321 .` 後開 `http://localhost:8321`
 - 語法檢查：`node --check app.js`（對各 js 檔分別執行）
+- **版本一致性**：`node tools/check-version-sync.cjs`——commit 前必跑；任何功能修改都要同時 bump `sw.js` 的 `VERSION` 與 `app.js` 設定頁「Web 版 vX.XXX」字串（兩處必須相等，使用者會在設定頁確認線上版本）
 - 解析器驗證：node 載入 parser.js 對 `data/plans/*.json` 全部条目 parse，應 0 失敗
 - 音訊 URL 重建：`node tools/resolve-audio.mjs`（約 5 分鐘，輸出 `data/audio_mp3_map.json`）
 
