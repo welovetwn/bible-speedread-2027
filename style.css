@@ -216,9 +216,23 @@ input[type=text], input[type=password], input[type=search], input[type=url], inp
 .member-row:last-child { border-bottom: 0; }
 
 /* 留言板 */
-.msg { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
-.msg.mine { border-color: var(--accent); }
-.msg-meta { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+/* 通訊軟體式泡泡版面：他人靠左白泡、自己靠右綠泡（LINE 風格），不顯示頭像 */
+.msg { display: flex; margin-bottom: 6px; }
+.msg-col { max-width: 82%; min-width: 0; }
+.msg.mine { justify-content: flex-end; }
+.msg-name { font-size: 12px; color: var(--muted); margin: 0 0 2px 10px; }
+.msg-bubble {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; border-top-left-radius: 5px;
+  padding: 8px 12px 5px;
+}
+.msg.mine .msg-bubble {
+  background: #95ec69; border-color: #7ed452; color: #153100;
+  border-radius: 14px; border-top-right-radius: 5px;
+}
+.msg.mine .msg-body a { color: #0a5296; }
+.msg-time { font-size: 11px; color: var(--muted); text-align: right; margin-top: 2px; }
+.msg.mine .msg-time { color: #3c6b23; }
 .msg-body { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
 .msg-body p { margin: 0 0 .55em; }
 .msg-body > :last-child, .msg-body p:last-child { margin-bottom: 0; }

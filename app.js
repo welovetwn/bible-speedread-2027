@@ -811,10 +811,11 @@ const Views = {
         '<p class="muted">請先到「小組」頁輸入邀請碼加入小組。</p></div>';
       return;
     }
-    view.innerHTML = '<h1>心得共筆</h1>' +
+    view.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+      '<h1 style="margin:0">心得共筆</h1>' +
+      '<button class="btn ghost" id="msgRefresh" style="flex-shrink:0;margin-left:auto">重新整理</button></div>' +
       '<p class="muted" style="font-size:13px">' + esc(id.groupName || '我的小組') +
       '・顯示最新 100 則。留言儲存在教會 Google 試算表，小組成員與試算表管理員可看見；請勿輸入私密敏感資料。</p>' +
-      '<div class="row" style="margin-bottom:8px"><button class="btn ghost" id="msgRefresh">重新整理</button></div>' +
       '<div id="msgList"><div class="box muted">載入中…</div></div>' +
       '<div class="box msg-composer">' +
       '<div class="msg-toolbar" id="msgToolbar" role="toolbar" aria-label="留言格式工具">' +
@@ -846,13 +847,19 @@ const Views = {
           list.innerHTML = '<div class="box muted" style="text-align:center">還沒有留言。寫一句鼓勵，開始今天的彼此陪伴。</div>';
           return;
         }
-        list.innerHTML = r.messages.map(m => {
+        // 後端為新→舊；聊天版面改為舊→新（最新訊息在底部）
+        list.innerHTML = r.messages.slice().reverse().map(m => {
           const time = new Date(m.createdAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
           const bodyHtml = typeof MarkdownMini !== 'undefined' ? MarkdownMini.render(m.body) : esc(m.body);
           return '<div class="msg' + (m.mine ? ' mine' : '') + '">' +
-            '<div class="msg-meta"><strong>' + esc(m.displayName) + '</strong><span class="muted">' + time + '</span></div>' +
-            '<div class="msg-body">' + bodyHtml + '</div></div>';
+            '<div class="msg-col">' +
+            (m.mine ? '' : '<div class="msg-name">' + esc(m.displayName) + '</div>') +
+            '<div class="msg-bubble"><div class="msg-body">' + bodyHtml + '</div>' +
+            '<div class="msg-time">' + time + '</div></div>' +
+            '</div></div>';
         }).join('');
+        // 新訊息在底部：載入後捲到最新（通訊軟體慣例）
+        window.scrollTo({ top: document.body.scrollHeight });
       } catch (e) {
         if (document.getElementById('msgList')) {
           list.innerHTML = '<div class="box"><p class="err">載入失敗：' + esc(e.message) + '</p></div>';
