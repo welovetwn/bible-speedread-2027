@@ -445,7 +445,7 @@ const Views = {
       '<span class="legend-chip legend-notdone"><span aria-hidden="true">!</span> 明確回報未完成</span>' +
       '<span class="legend-chip legend-has"><span aria-hidden="true">讀</span> 還沒讀</span>' +
       '</div>' +
-      '<p class="muted" style="font-size:13px">鍵盤操作：方向鍵移動日期，Enter 或空白鍵選取；PageUp / PageDown 切換月份。</p>';
+      '<p class="muted" style="font-size:13px">鍵盤操作：方向鍵-移動日期，Enter/空白鍵-選取；D-完成、N-未完成(自動前進次日，可連續回報)；PageUp/PageDown-切換月份。</p>';
 
     view.innerHTML = html;
 
@@ -473,12 +473,34 @@ const Views = {
         if (selected) selected.focus();
       }
       cell.addEventListener('click', selectDate);
+      // 回報後選取與焦點一起前進次日，連按即可批量回報
+      async function reportAndAdvance(d, status) {
+        // 冪等寫入（不用 reportDay 的切換語意）：批次回報按到已完成日期不得誤刪紀錄
+        if (Store.getProgress(plan.planId)[d] !== status) {
+          Store.setDayStatus(plan.planId, d, status);
+          toast(status === 'done' ? '已標記完成' : '已尚未完成');
+          Sync.syncQuietly();
+        }
+        const next = addDays(d, 1);
+        state.calSelected = next;
+        if (next.substring(0, 7) !== state.calMonth) state.calMonth = next.substring(0, 7);
+        await Views.calendar();
+        const target = view.querySelector('.cal-cell[data-date="' + next + '"]');
+        if (target) target.focus();
+      }
       cell.addEventListener('keydown', e => {
         const deltas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
         if (deltas[e.key]) {
           e.preventDefault();
           const target = view.querySelector('.cal-cell[data-date="' + addDays(date, deltas[e.key]) + '"]');
           if (target) target.focus();
+          return;
+        }
+        // 快速連續回報：D=完成、N=未完成，回報後自動前進次日（跨月自動切月）
+        if ((e.key === 'd' || e.key === 'D' || e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+          e.preventDefault();
+          const status = (e.key === 'd' || e.key === 'D') ? 'done' : 'not_completed';
+          reportAndAdvance(date, status);
           return;
         }
         if (e.key === 'Home' || e.key === 'End') {
@@ -1768,7 +1790,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.062（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.063（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';
