@@ -140,6 +140,14 @@ const AudioPlayer = {
   setSpeed(v) {
     Store.setSettings({ playbackSpeed: v });
     if (AudioPlayer.el) AudioPlayer.el.playbackRate = v;
+    AudioPlayer.updateBar();
+  },
+
+  SPEED_STEPS: [1, 1.25, 1.5, 2],
+  cycleSpeed() {
+    const cur = Store.getSettings().playbackSpeed || 1;
+    const idx = AudioPlayer.SPEED_STEPS.indexOf(cur);
+    AudioPlayer.setSpeed(AudioPlayer.SPEED_STEPS[(idx + 1) % AudioPlayer.SPEED_STEPS.length]);
   },
 
   // VerseTimingEstimator 移植
@@ -195,6 +203,12 @@ const AudioPlayer = {
     } else {
       st.textContent = el.paused ? '已暫停' : '';
     }
+    const speedBtn = document.getElementById('playerSpeed');
+    if (speedBtn) {
+      const rate = Store.getSettings().playbackSpeed || 1;
+      speedBtn.textContent = rate + 'x';
+      speedBtn.setAttribute('aria-label', '播放速度 ' + rate + ' 倍，點按切換');
+    }
     const pauseBtn = document.getElementById('playerPause');
     pauseBtn.textContent = el.paused ? '▶' : '⏸';
     pauseBtn.setAttribute('aria-label', el.paused ? '繼續播放' : '暫停');
@@ -210,3 +224,4 @@ function fmtTime(sec) {
 // 播放器按鈕
 document.getElementById('playerPause').addEventListener('click', () => AudioPlayer.toggle());
 document.getElementById('playerStop').addEventListener('click', () => AudioPlayer.stop());
+document.getElementById('playerSpeed').addEventListener('click', () => AudioPlayer.cycleSpeed());

@@ -135,15 +135,15 @@ input[type=text], input[type=password], input[type=search], input[type=url], inp
 .player {
   position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 19;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 16px;
+  padding: 2px 12px;
   background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(0,0,0,.08);
 }
-.player-info { display: flex; flex-direction: column; min-width: 0; }
+.player-info { display: flex; flex-direction: row; align-items: baseline; gap: 8px; min-width: 0; }
 .player-info span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #playerLabel { font-weight: 600; }
-#playerStatus { font-size: 13px; }
+#playerStatus { font-size: 13px; flex-shrink: 0; }
 .player-btns { display: flex; gap: 6px; flex-shrink: 0; }
-.player-btns button { padding: 8px 10px; min-width: 44px; border-radius: 9px; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.player-btns button { padding: 4px 8px; min-width: 44px; min-height: 36px; border-radius: 8px; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
 
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%);
