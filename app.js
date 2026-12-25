@@ -1404,6 +1404,13 @@ const Views = {
       html += '</div>';
     }
 
+    // 3.5 新增小組（SuperAdmin 代建空小組，管理員不成為成員）
+    html += '<div class="box"><h2>新增小組</h2>' +
+      '<p class="muted" style="font-size:13px">建立空小組並取得邀請連結，發給小組長或組員即可加入；你不會成為該小組成員。</p>' +
+      '<div class="row"><input type="text" id="newGroupName" aria-label="新小組名稱" style="flex:1" maxlength="30" placeholder="小組名稱（最多 30 字）">' +
+      '<button class="btn" id="createGroupBtn">建立</button></div>' +
+      '<div id="createGroupMsg" style="font-size:13px;margin-top:6px"></div></div>';
+
     // 4. 密碼重置工具
     html += '<div class="box"><h2>重設使用者密碼</h2>' +
       '<p class="muted" style="font-size:13px">使用者忘記密碼時，在此直接重設。建議使用系統產生的暫時密碼，轉告本人後提醒登入自行修改。</p>' +
@@ -1452,6 +1459,43 @@ const Views = {
       }).join('');
     }
     renderUserList();
+
+    // 新增小組
+    document.getElementById('createGroupBtn').addEventListener('click', async () => {
+      const nameInput = document.getElementById('newGroupName');
+      const msg = document.getElementById('createGroupMsg');
+      const name = nameInput.value.trim();
+      if (!name) { msg.innerHTML = '<span class="err">請輸入小組名稱</span>'; return; }
+      const btn = document.getElementById('createGroupBtn');
+      btn.disabled = true;
+      msg.innerHTML = '<span class="muted">建立中…</span>';
+      try {
+        const r = await Gateway.adminCreateGroup(id.userKey, name);
+        const ep = Gateway.endpoint();
+        const link = location.origin + location.pathname + '?endpoint=' + encodeURIComponent(ep) + '&group=' + encodeURIComponent(r.groupId);
+        msg.innerHTML = '<div style="margin-top:8px;padding:10px;border:1px solid var(--accent,#4a7);border-radius:8px">' +
+          '<div><strong>' + esc(r.groupName) + '</strong> 已建立</div>' +
+          '<div style="margin-top:4px">邀請碼：<strong style="font-size:16px;letter-spacing:1px">' + esc(r.groupId) + '</strong> ' +
+          '<button class="btn ghost" id="copyGroupCode" style="min-height:32px;padding:2px 10px">複製</button></div>' +
+          '<div style="margin-top:6px;font-size:12px;word-break:break-all" class="muted">' + esc(link) + '</div>' +
+          '<button class="btn" id="copyGroupLink" style="margin-top:6px">複製完整邀請連結</button></div>';
+        document.getElementById('copyGroupCode').addEventListener('click', () => {
+          navigator.clipboard.writeText(r.groupId).then(() => toast('已複製邀請碼'), () => toast('複製失敗'));
+        });
+        document.getElementById('copyGroupLink').addEventListener('click', () => {
+          navigator.clipboard.writeText(link).then(() => toast('已複製邀請連結，直接發給組員即可'), () => toast('複製失敗，請確認瀏覽器剪貼簿權限'));
+        });
+        nameInput.value = '';
+        // 即時插入本地統計資料，免去整頁重載 round trip
+        const zeroEntry = { groupId: r.groupId, groupName: r.groupName, memberCount: 0, sharingMembers: 0, notShared: 0, totalCompleted: 0, monthlyCompleted: {}, daily: [], activeMembers7d: 0, lastActive: 0, members: [] };
+        if (groupStats) { groupStats.push(zeroEntry); renderGroupStatsList(); }
+        groups.push({ groupId: r.groupId, groupName: r.groupName, memberCount: 0 });
+      } catch (e) {
+        msg.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     function renderGroupStatsList() {
       const target = document.getElementById('adminGroupStatsList');
@@ -1643,7 +1687,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.055（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.056（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';

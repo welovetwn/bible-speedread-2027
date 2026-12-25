@@ -140,4 +140,7 @@ const Gateway = {
     if (displayName) params.displayName = displayName;
     return Gateway.call('adminResetPassword', params);
   },
+  adminCreateGroup(userKey, groupName) {
+    return Gateway.call('adminCreateGroup', { userKey, groupName });
+  },
 };

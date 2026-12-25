@@ -72,8 +72,8 @@
    https://welovetwn.github.io/bible-speedread-2027/?endpoint=<endpoint 做 URL 編碼>
    ```
    或直接在 app「設定 → Apps Script endpoint」貼上 endpoint 儲存
-3. 建立第一個小組：小組頁 → 建立小組 → 記下 8 碼**邀請碼**
-4. 指定管理員：回試算表 `Members` 分頁，把你的列 `role` 欄改成 `SuperAdmin`
+3. 指定管理員：先用 app 註冊帳號（設定 → 帳號 → 建立帳號），再回試算表 `RegisteredUsers` 分頁把你的列 `role` 欄（G 欄）改成 `SuperAdmin`，重新登入即具管理權
+4. 建立第一個小組：**管理專區 → 新增小組** → 複製產生的**邀請連結**發給組員
 
 **部署完成。日後程式改版只需重新貼 Code.gs 並「部署 → 管理部署作業 → 編輯 → 新版本」。**
 
@@ -121,3 +121,15 @@ https://docs.google.com/spreadsheets/d/1ofNEurCT5PdypuQbRO50yQN8AZw_O7AYEP9FyiU-
 ```
 
 > 維護責任：`Code.gs` 每次改版部署後，記得同步貼回模板試算表的 Apps Script 並存檔，模板才不會過期。
+
+### 模板同步步驟（`Code.gs` 改版後必做，約 2 分鐘）
+
+1. 開啟模板試算表 → 擴充功能 → Apps Script（或直接開啟專案編輯器）
+2. 左側點「程式碼.gs」，編輯器內 **Ctrl+A 全選 → Delete 刪除**
+3. 從 repo `tools/apps-script/Code.gs` 複製**最新全文**貼上
+4. **Ctrl+S 存檔**（看到標題列儲存指示消失即完成）
+5. 不需要部署——模板本身不部署，接手單位的副本各自部署
+
+> 也可以請 Devin 代勞：本機起一次性伺服器供編輯器 fetch，以 Monaco API 置換內容後 Ctrl+S（2026-12-25 已驗證此自動化路徑）。
+
+**目前狀態**：模板已同步至含 `adminCreateGroup` 的版本（2026-12-25）。

@@ -184,5 +184,21 @@ migrateLoginIdsOnce_();
 check('7f. 第二次執行為 no-op（旗標生效）', sheets['RegisteredUsers'].rows[0][7] === 'manual.fix');
 check('7g. 遷移旗標已寫入', !!propStore['loginIdMigrationV1Done']);
 
+// ========== 8. adminCreateGroup ==========
+reset();
+registerAccount_({ userKey: 'admK', loginId: 'admin002', displayName: '管區', password: 'admin123' });
+throws('8a. 非管理者代建小組拒絕', () => adminCreateGroup_({ userKey: 'admK', groupName: '測試組' }), '需要管理者權限');
+sheets['RegisteredUsers'].rows.find(r => r[0] === 'admK')[6] = 'SuperAdmin';
+const cg = adminCreateGroup_({ userKey: 'admK', groupName: '恩典小組' });
+check('8b. 管理者建組回傳 8 碼邀請碼', /^[0-9A-F]{8}$/.test(cg.groupId) && cg.groupName === '恩典小組', cg.groupId);
+const gRows = sheets['Groups'].rows;
+check('8c. Groups 新增一列', gRows.some(r => r[0] === cg.groupId && r[1] === '恩典小組'));
+check('8d. 管理員不成為成員', !sheets['Members'].rows.some(r => r[0] === cg.groupId));
+throws('8e. 空白名稱拒絕', () => adminCreateGroup_({ userKey: 'admK', groupName: '  ' }), 'groupName');
+throws('8f. 超過 30 字拒絕', () => adminCreateGroup_({ userKey: 'admK', groupName: '長'.repeat(31) }), '30');
+// 建出的空小組可被一般流程加入
+joinGroup_({ groupId: cg.groupId, userKey: 'm1', displayName: '組員甲' });
+check('8g. 空小組可用邀請碼加入', sheets['Members'].rows.some(r => r[0] === cg.groupId && r[1] === 'm1'));
+
 console.log('\n=== ' + pass + ' passed, ' + fail + ' failed ===');
 process.exit(fail ? 1 : 0);
