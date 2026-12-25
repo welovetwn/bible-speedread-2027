@@ -664,10 +664,26 @@ const Views = {
               '</div>');
           }
           const pending = Sync.pendingRecords().length;
-          let head = '';
+          let head = '<div class="row" style="justify-content:space-between;align-items:center;margin-top:4px">' +
+            '<span class="muted" style="font-size:12px">對帳時間 ' + new Date(ck.at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) + '</span>' +
+            '<button type="button" class="btn ghost" id="reconcileRefresh" style="padding:4px 12px;font-size:13px">重新對帳</button></div>';
           if (pending > 0) head += '<div style="font-size:13px;color:#c62828;margin-top:4px">有 ' + pending + ' 筆未同步，將自動重試</div>';
           else if (deficit === 0) head += '<div class="muted" style="font-size:13px;margin-top:4px">本機與雲端一致</div>';
           el.innerHTML = head + rows.join('');
+          const refreshBtn = document.getElementById('reconcileRefresh');
+          if (refreshBtn) {
+            refreshBtn.addEventListener('click', async () => {
+              if (refreshBtn.disabled) return;
+              refreshBtn.disabled = true;
+              refreshBtn.textContent = '對帳中…';
+              try {
+                await Sync.syncNow();
+              } catch (e) {
+                toast('對帳失敗：' + (e && e.message ? e.message : '請稍後再試'));
+              }
+              renderReconcile();
+            });
+          }
           el.querySelectorAll('.reconcile-fix').forEach(btn => {
             btn.addEventListener('click', async () => {
               if (btn.disabled) return;
@@ -693,8 +709,9 @@ const Views = {
         };
         window.addEventListener('sync-done', onSyncDone);
         try {
-          // 雲端鍵集不存在或超過 5 分鐘時，先同步一次再比對（走序列化佇列）
-          if (!Sync.lastCloudKeys || Date.now() - Sync.lastCloudKeys.at > 5 * 60 * 1000) {
+          // 雲端鍵集不存在或超過 30 秒就先同步再比對（節流只防快速翻頁連發；
+          // 不得再拉長——對帳拿陳舊快照卻顯示「一致」曾造成刪列偵測失明）
+          if (!Sync.lastCloudKeys || Date.now() - Sync.lastCloudKeys.at > 30 * 1000) {
             await Sync.syncNow();
           }
           renderReconcile();
@@ -1879,7 +1896,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.064（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.065（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';
