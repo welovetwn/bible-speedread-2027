@@ -424,17 +424,20 @@ const Views = {
     const sel = state.calSelected;
     const selEntry = scheduleDates[sel];
     const selStatus = progress[sel];
-    html += '<div class="box" style="margin-top:12px"><strong>' + sel + '</strong>';
+    html += '<div class="box" style="margin-top:12px">';
     if (!selEntry) {
-      html += '<p class="muted" style="margin:6px 0 0">這一天沒有安排讀經內容</p>';
+      html += '<strong>' + sel + '</strong>' +
+        '<p class="muted" style="margin:6px 0 0">這一天沒有安排讀經內容</p>';
     } else {
-      html += '<div style="font-size:20px;font-weight:700;margin:6px 0">' + esc(selEntry.readingText) + '</div>' +
-        '<div class="muted" style="font-size:13px">第 ' + selEntry.dayNumber + ' 天' +
-        (selEntry.chapterCount ? '・章數：' + selEntry.chapterCount : '') + '・狀態：' + statusText(selStatus) + '</div>' +
-        '<div class="row" style="margin-top:8px">' +
+      html += '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">' +
+        '<strong>' + sel + '</strong>' +
+        '<span class="row" style="margin:0;flex-shrink:0;margin-left:auto">' +
         '<button class="btn" id="calReportDone">速讀已完成</button>' +
         '<button class="btn ghost" id="calReportNotDone">尚未完成</button>' +
-        '<button class="btn ghost" id="calOpenToday">在聖經頁開啟</button></div>';
+        '<button class="btn ghost" id="calOpenToday">在聖經頁開啟</button></span></div>' +
+        '<div style="font-size:20px;font-weight:700;margin:6px 0">' + esc(selEntry.readingText) + '</div>' +
+        '<div class="muted" style="font-size:13px">第 ' + selEntry.dayNumber + ' 天' +
+        (selEntry.chapterCount ? '・章數：' + selEntry.chapterCount : '') + '・狀態：' + statusText(selStatus) + '</div>';
     }
     html += '</div>';
     html += '<div class="status-legend" aria-label="月曆狀態圖例">' +
@@ -1640,7 +1643,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.053（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.054（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';
