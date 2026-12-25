@@ -1332,16 +1332,17 @@ const Views = {
       return '<div class="admin-card"><span>' + label + '</span><strong>' + value + '</strong><small>' + note + '</small></div>';
     }
 
-    // 1. 摘要卡片＋可搜尋/排序/篩選的全員進度
-    let html = '<h1>管理專區</h1>' +
-      '<div class="admin-summary">' +
+    // 管理專區分頁：總覽（摘要＋每日圖）／成員（全員進度＋重設密碼）／小組（統計＋邀請）
+    let html = '<h1>管理專區</h1>';
+    let tabOverview = '<div class="admin-summary">' +
       card('註冊使用者', users.length, activeCount + ' 位近 7 天活躍') +
       card('今日完成', todayCount + ' 人', today) +
       card('近 7 天完成', weekCompletions + ' 人次', '同一人每日最多計一次') +
       card('累計完成', totalCompletions + ' 天', '全員完成天數加總') +
       card('需要關心', inactiveCount + ' 人', '超過 7 天無新進度或無記錄') +
-      '</div>' +
-      '<div class="box"><div class="admin-list-head"><h2>全員進度</h2><span class="muted">資料更新：' + esc(new Date().toLocaleString('zh-TW')) + '</span></div>' +
+      '</div>';
+    let tabGroups = '';
+    let tabUsers = '<div class="box"><div class="admin-list-head"><h2>全員進度</h2><span class="muted">資料更新：' + esc(new Date().toLocaleString('zh-TW')) + '</span></div>' +
       '<div class="admin-toolbar">' +
       '<input type="search" id="adminSearch" aria-label="搜尋姓名或小組" placeholder="搜尋姓名或小組">' +
       '<select id="adminSort" aria-label="排序方式">' +
@@ -1369,7 +1370,7 @@ const Views = {
       });
       svg += '<text x="0" y="' + (H + 15) + '" font-size="11" fill="var(--muted)">' + esc(daily[0].date) + '</text>' +
         '<text x="' + W + '" y="' + (H + 15) + '" font-size="11" text-anchor="end" fill="var(--muted)">' + esc(daily[daily.length - 1].date) + '</text></svg>';
-      html += '<div class="box"><h2>每日完成人數（近 30 天）</h2>' + svg +
+      tabOverview += '<div class="box"><h2>每日完成人數（近 30 天）</h2>' + svg +
         '<p class="muted" style="font-size:12px">每天有多少人標記速讀完成（全員加總，同一人同日計一次）</p></div>';
     }
 
@@ -1378,7 +1379,7 @@ const Views = {
     const maxMembers = Math.max(1, ...groups.map(g => g.memberCount || 0));
     if (groupStats) {
       const sharingTotal = groupStats.reduce((sum, g) => sum + (g.sharingMembers || 0), 0);
-      html += '<div class="box"><div class="admin-list-head"><h2>小組統計分析（' + groupStats.length + ' 組・' + memberTotal + ' 位成員）</h2><span class="muted">分享中 ' + sharingTotal + ' 人</span></div>' +
+      tabGroups += '<div class="box"><div class="admin-list-head"><h2>小組統計分析（' + groupStats.length + ' 組・' + memberTotal + ' 位成員）</h2><span class="muted">分享中 ' + sharingTotal + ' 人</span></div>' +
         '<div class="admin-toolbar admin-group-toolbar">' +
         '<input type="search" id="adminGroupSearch" aria-label="搜尋小組或成員" placeholder="搜尋小組或成員">' +
         '<select id="adminGroupSort" aria-label="小組排序方式">' +
@@ -1394,18 +1395,18 @@ const Views = {
         '</div><div id="adminGroupStatsList"></div>' +
         '<p class="muted" style="font-size:12px">統計尊重成員的分享開關：未分享者只計入人數，不納入完成人次或成員明細數字。</p></div>';
     } else {
-      html += '<div class="box"><h2>小組統計分析</h2><p class="muted">目前後端尚未提供小組統計資料；請部署新版 Apps Script 後重新整理。以下為舊版小組人數總覽。</p>';
-      if (groups.length === 0) html += '<p class="muted">尚無小組</p>';
+      tabGroups += '<div class="box"><h2>小組統計分析</h2><p class="muted">目前後端尚未提供小組統計資料；請部署新版 Apps Script 後重新整理。以下為舊版小組人數總覽。</p>';
+      if (groups.length === 0) tabGroups += '<p class="muted">尚無小組</p>';
       groups.forEach(g => {
         const width = Math.max(2, Math.round((g.memberCount || 0) / maxMembers * 100));
-        html += '<div class="admin-group"><div class="admin-group-head"><span>' + esc(g.groupName) + ' <span class="muted">（' + esc(g.groupId) + '）</span></span><strong>' + (g.memberCount || 0) + ' 人</strong></div>' +
+        tabGroups += '<div class="admin-group"><div class="admin-group-head"><span>' + esc(g.groupName) + ' <span class="muted">（' + esc(g.groupId) + '）</span></span><strong>' + (g.memberCount || 0) + ' 人</strong></div>' +
           '<div class="progress"><div style="width:' + width + '%"></div></div></div>';
       });
-      html += '</div>';
+      tabGroups += '</div>';
     }
 
     // 3.5 小組邀請管理：檢視現有小組邀請碼/連結 + 新增小組（SuperAdmin 代建，管理員不成為成員）
-    html += '<div class="box"><h2>小組邀請</h2>' +
+    tabGroups += '<div class="box"><h2>小組邀請</h2>' +
       '<p class="muted" style="font-size:13px">選取現有小組可複製邀請碼或完整邀請連結；或在下方建立新小組。代建的小組你不會成為成員。</p>' +
       '<div class="row"><select id="inviteGroupSelect" aria-label="選擇小組" style="flex:1">' +
       groups.map(g => '<option value="' + esc(g.groupId) + '">' + esc(g.groupName) + '（' + esc(g.groupId) + '）</option>').join('') +
@@ -1420,7 +1421,7 @@ const Views = {
       '<div id="createGroupMsg" style="font-size:13px;margin-top:6px"></div></div>';
 
     // 4. 密碼重置工具
-    html += '<div class="box"><h2>重設使用者密碼</h2>' +
+    tabUsers += '<div class="box"><h2>重設使用者密碼</h2>' +
       '<p class="muted" style="font-size:13px">使用者忘記密碼時，在此直接重設。建議使用系統產生的暫時密碼，轉告本人後提醒登入自行修改。</p>' +
       '<div class="row"><select id="resetTarget" aria-label="選擇要重設密碼的使用者" style="flex:1">' +
       sortUsers(users).map(u => {
@@ -1434,7 +1435,40 @@ const Views = {
       '<button class="btn" id="resetPwBtn">重設</button></div>' +
       '<div id="resetMsg" class="muted" style="font-size:13px;margin-top:6px"></div></div>';
 
+    // 分頁組裝：總覽預設顯示；選擇記於 sessionStorage（重整不跳回）
+    const savedTab = sessionStorage.getItem('adminTab') || 'overview';
+    html += '<div class="admin-tabs" role="tablist" aria-label="管理專區分類">' +
+      '<button type="button" role="tab" class="admin-tab" data-tab="overview" id="adminTabOverview">總覽</button>' +
+      '<button type="button" role="tab" class="admin-tab" data-tab="users" id="adminTabUsers">成員</button>' +
+      '<button type="button" role="tab" class="admin-tab" data-tab="groups" id="adminTabGroups">小組</button></div>' +
+      '<div class="admin-panel" data-panel="overview" role="tabpanel">' + tabOverview + '</div>' +
+      '<div class="admin-panel" data-panel="users" role="tabpanel" hidden>' + tabUsers + '</div>' +
+      '<div class="admin-panel" data-panel="groups" role="tabpanel" hidden>' + tabGroups + '</div>';
+
     view.innerHTML = html;
+
+    // 分頁切換
+    view.querySelectorAll('.admin-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sessionStorage.setItem('adminTab', btn.dataset.tab);
+        view.querySelectorAll('.admin-tab').forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        view.querySelectorAll('.admin-panel').forEach(panel => {
+          panel.hidden = panel.dataset.panel !== btn.dataset.tab;
+        });
+      });
+    });
+    view.querySelectorAll('.admin-tab').forEach(b => {
+      const on = b.dataset.tab === savedTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    view.querySelectorAll('.admin-panel').forEach(panel => {
+      panel.hidden = panel.dataset.panel !== savedTab;
+    });
 
     function renderUserList() {
       const target = document.getElementById('adminUserList');
@@ -1720,7 +1754,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.059（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.060（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';

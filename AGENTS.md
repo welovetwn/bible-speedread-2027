@@ -178,3 +178,9 @@
 - 品牌列中文/英文與 document.title 由 `applyBrand()` 動態產生：`plan.year + ' ' + plan.name`（year 缺漏 fallback startDate 前 4 碼）；**不得再寫死年份**——計劃可為任何年度。
 - 套用時機：app 啟動、選擇計劃後；未選計劃或離線失敗時維持 index.html 預設。
 - manifest.webmanifest 為靜態檔無法動態化，仍寫 2027；若要通用化需改用無年份名稱（使用者尚未裁決）。
+
+## 管理專區分頁結構（2026-12-25 新增）
+
+- 三頁籤：**總覽**（摘要卡＋每日人數圖）／**成員**（全員進度＋重設密碼）／**小組**（小組統計＋小組邀請）；新增管理功能須歸入對應分頁，不得再平鋪堆疊。
+- 內容分別組裝於 `tabOverview`/`tabUsers`/`tabGroups` 三變數，最後才併入 panels；切換純前端 hidden 切換，不重拉資料。
+- 分頁選擇記於 `sessionStorage.adminTab`；預設 overview。
