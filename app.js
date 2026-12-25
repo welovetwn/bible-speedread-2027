@@ -660,13 +660,13 @@ const Views = {
     // 已加入小組
     const userKey = Store.ensureUserKey();
     const shareOn = id.shareReadingProgress !== false;
-    html += '<div class="box"><strong style="font-size:17px">' + esc((id.displayName || '未命名成員') + '@' + (id.groupName || '我的小組')) + '</strong>' +
-      '<div class="muted" style="font-size:13px">邀請碼：' + esc(id.groupId) + '（分享給組員即可加入）</div>' +
+    html += '<div class="box"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">' +
+      '<div style="flex:1;min-width:150px"><strong style="font-size:17px">' + esc((id.displayName || '未命名成員') + '@' + (id.groupName || '我的小組')) + '</strong>' +
+      '<div class="muted" style="font-size:13px">邀請碼：' + esc(id.groupId) + '（分享給組員即可加入）</div></div>' +
+      '<button class="btn" id="groupRefresh" style="flex-shrink:0;margin-left:auto">重新整理</button></div>' +
       (!(id.hasPairPassword) ? '<div class="muted" style="font-size:13px;margin-top:4px">您尚未註冊帳號——換裝置需以相同顯示名稱加入才能還原進度；建議到「設定 → 帳號」建立帳號。</div>' : '') +
-      '<div class="row" style="margin-top:8px">' +
-      '<button class="btn" id="groupRefresh">重新整理</button></div>' +
       '<div class="row" style="margin-top:8px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer">' +
-      '<input type="checkbox" id="shareToggle"' + (shareOn ? ' checked' : '') + '>分享我的讀經進度給小組</label></div>' +
+      '<input type="checkbox" id="shareToggle"' + (shareOn ? ' checked' : '') + '>小組看得到我的讀經進度</label></div>' +
       '<div id="groupSyncStatus" class="muted" style="font-size:13px;margin-top:4px"></div></div>';
 
     html += '<div id="groupData"><div class="box muted">按「重新整理」載入小組進度，或稍候自動載入…</div></div>';
@@ -807,11 +807,11 @@ const Views = {
     ++renderSeq;
     const id = Store.getIdentity();
     if (!id || !id.groupId) {
-      view.innerHTML = '<h1>小組留言</h1><div class="box"><strong>尚未加入小組</strong>' +
+      view.innerHTML = '<h1>心得共筆</h1><div class="box"><strong>尚未加入小組</strong>' +
         '<p class="muted">請先到「小組」頁輸入邀請碼加入小組。</p></div>';
       return;
     }
-    view.innerHTML = '<h1>小組留言</h1>' +
+    view.innerHTML = '<h1>心得共筆</h1>' +
       '<p class="muted" style="font-size:13px">' + esc(id.groupName || '我的小組') +
       '・顯示最新 100 則。留言儲存在教會 Google 試算表，小組成員與試算表管理員可看見；請勿輸入私密敏感資料。</p>' +
       '<div class="row" style="margin-bottom:8px"><button class="btn ghost" id="msgRefresh">重新整理</button></div>' +
