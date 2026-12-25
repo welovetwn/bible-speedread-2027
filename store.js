@@ -189,6 +189,16 @@ const Store = {
     Store.write(Store.progressKey(), all);
   },
 
+  clearSynced(planId, planDates) {
+    const all = Store.read(Store.progressKey(), {});
+    if (!all[planId]) return;
+    for (const d of planDates) {
+      const rec = Store.migrateRecord(all[planId][d]);
+      if (rec) { rec.syncedAt = 0; all[planId][d] = rec; }
+    }
+    Store.write(Store.progressKey(), all);
+  },
+
   markSynced(planId, planDates, syncedAt) {
     const all = Store.read(Store.progressKey(), {});
     if (!all[planId]) return;

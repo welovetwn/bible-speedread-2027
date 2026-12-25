@@ -153,6 +153,16 @@
 - 前端 `memberLabel(m)` 渲染 `顯示名 (@loginId)`；登入頁為帳號 ID＋密碼，含建立帳號表單與 guest 備份提示。
 - 測試：`node tools/test-auth-regime.cjs`（48 項）、`test-accounts-matrix.cjs`、`test-join-leave-matrix.cjs` 皆須全過；修改後端需重新部署 Apps Script `/exec`。
 
+## 同步可靠性（2026-12-25 新增）
+
+- **序列化**：所有同步經 `Sync._chain` promise 鏈序列化，任何時候只有一個 sync 在飛；`syncNow()` 的包裝設計不得繞過（手動呼叫與排程都走同一條鏈）。
+- **debounce 合併**：`syncQuietly()` 只排程不直發（1.5s debounce）——鍵盤批次回報 30 天只產生 1–2 次同步；不得改回每次回報直發（Apps Script script lock 互鎖超時是當初雲端缺筆的主因）。
+- **失敗重試**：`_runScheduled` 指數退避 10s/20s/40s/60s 封顶最多 5 次；`online`／`visibilitychange` 時有 pending 才補觸發。`_retryDelay` 可覆寫是測試注入點，正式碼不得依賴。
+- **逐筆稽核自愈**：每次同步以 pull 回的雲端鍵集核對本機已同步（`syncedAt` 涵蓋 `updatedAt`）紀錄，任一啟用目的地缺失即清 `syncedAt` 自動補傳；**本輪剛上傳成功的鍵必須補入鍵集**（pull 早於上傳，否則無窮迴圈），此防誤殺不得移除。
+- **進度頁對帳卡**：逐月比對本機回報數 vs 雲端存在數，缺筆顯示「立即修復」（`repairMonth`＝清該月缺筆 syncedAt＋走序列化佇列）；`sync-done` 事件驅動自動刷新，離開進度頁監聽器自退訂。
+- 對帳語意與稽核一致：紀錄須存在於**每個**已啟用目的地才算一致；雲端多於本機（多裝置）不算異常。
+- 測試：`%TEMP%	est-sync-reliability.cjs`（21 項，vm harness 需注入 setTimeout/clearTimeout）。
+
 ## 系統交接 handover（2026-12-25 新增，詳見 HANDOVER.md）
 
 - 邀請連結格式：`?endpoint=<URL編碼的exec網址>&group=<8碼邀請碼>`；開啟即寫入裝置設定並從網址列移除參數；endpoint 僅接受 https 的 script.google.com / script.googleusercontent.com（防惡意連結劫持後端），此白名單不得放寬

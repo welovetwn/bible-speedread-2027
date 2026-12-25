@@ -616,7 +616,96 @@ const Views = {
       }).join('') + '</div>';
     }
 
+    // F. 雲端同步對帳（有同步目的地才顯示）：比對本機已回報與雲端實際存在的筆數
+    const iden = Store.getIdentity();
+    const syncable = !!(iden && iden.groupId) || Sync.personalOn();
+    if (syncable) {
+      html += '<div class="box"><strong>雲端同步對帳</strong>' +
+        '<div id="reconcileBody" class="muted" style="font-size:13px;margin-top:6px">正在與雲端比對…</div></div>';
+    }
+
     view.innerHTML = html;
+
+    if (syncable) {
+      (async () => {
+        const body = document.getElementById('reconcileBody');
+        const renderReconcile = () => {
+          const el = document.getElementById('reconcileBody');
+          if (!el) return;
+          const ck = Sync.lastCloudKeys;
+          if (!ck) { el.textContent = '尚無雲端資料可比對'; return; }
+          // 與稽核同語意：紀錄須存在於每個已啟用目的地才算雲端一致
+          const sets = [];
+          if (ck.group) sets.push(ck.group);
+          if (ck.personal) sets.push(ck.personal);
+          if (!sets.length) { el.textContent = '尚無雲端資料可比對'; return; }
+          const records = Store.getProgressRecords(plan.planId);
+          // 逐月統計：本機回報數 vs 雲端實際存在數（以小組雲端為主，無小組時用個人備份）
+          const rows = [];
+          const months = {};
+          for (const planDate of Object.keys(records)) {
+            const ym = planDate.substring(0, 7);
+            if (!months[ym]) months[ym] = { local: 0, cloud: 0 };
+            months[ym].local++;
+            const key = plan.planId + '|' + planDate;
+            if (sets.every(set => set.has(key))) months[ym].cloud++;
+          }
+          let deficit = 0;
+          for (const ym of Object.keys(months).sort()) {
+            const m = months[ym];
+            const miss = m.local - m.cloud;
+            if (miss > 0) deficit += miss;
+            rows.push('<div class="row" style="justify-content:space-between;margin-top:6px;align-items:center">' +
+              '<span>' + ym + '</span>' +
+              (miss > 0
+                ? '<span style="font-size:13px;color:#c62828">⚠ 雲端缺 ' + miss + ' 筆</span>' +
+                  '<button type="button" class="btn ghost reconcile-fix" data-ym="' + ym + '" style="padding:4px 12px;font-size:13px">立即修復</button>'
+                : '<span class="muted" style="font-size:13px">本機 ' + m.local + ' 天 ✓ 雲端一致</span>') +
+              '</div>');
+          }
+          const pending = Sync.pendingRecords().length;
+          let head = '';
+          if (pending > 0) head += '<div style="font-size:13px;color:#c62828;margin-top:4px">有 ' + pending + ' 筆未同步，將自動重試</div>';
+          else if (deficit === 0) head += '<div class="muted" style="font-size:13px;margin-top:4px">本機與雲端一致</div>';
+          el.innerHTML = head + rows.join('');
+          el.querySelectorAll('.reconcile-fix').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              if (btn.disabled) return;
+              btn.disabled = true;
+              btn.textContent = '修復中…';
+              try {
+                const n = await Sync.repairMonth(plan.planId, btn.dataset.ym);
+                toast(n > 0 ? '已重新上傳 ' + n + ' 筆' : '該月無缺失');
+              } catch (e) {
+                toast('修復失敗：' + (e && e.message ? e.message : '請稍後再試'));
+              }
+              renderReconcile();
+            });
+          });
+        };
+        // 背景同步（含稽核自愈補傳）完成時自動刷新對帳結果；離開進度頁後自動退訂
+        const onSyncDone = () => {
+          if (!document.getElementById('reconcileBody')) {
+            window.removeEventListener('sync-done', onSyncDone);
+            return;
+          }
+          renderReconcile();
+        };
+        window.addEventListener('sync-done', onSyncDone);
+        try {
+          // 雲端鍵集不存在或超過 5 分鐘時，先同步一次再比對（走序列化佇列）
+          if (!Sync.lastCloudKeys || Date.now() - Sync.lastCloudKeys.at > 5 * 60 * 1000) {
+            await Sync.syncNow();
+          }
+          renderReconcile();
+        } catch (e) {
+          if (document.getElementById('reconcileBody')) {
+            body.textContent = '暫時無法連線對帳：' + (e && e.message ? e.message : '網路錯誤');
+            body.classList.add('muted');
+          }
+        }
+      })();
+    }
   },
 
   async group() {
@@ -1790,7 +1879,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.063（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.064（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';
