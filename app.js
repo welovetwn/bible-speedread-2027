@@ -611,7 +611,7 @@ const Views = {
         '<input type="text" id="displayNameInput" aria-label="顯示名稱" style="width:100%" placeholder="小組成員看到的名字" value="' + esc((id && id.displayName) || '') + '">' +
         '<p class="muted" style="font-size:13px">重新安裝或換裝置時，用相同且唯一的顯示名稱重新加入，可還原雲端進度</p></div>' +
         '<div class="box"><h2>加入小組</h2>' +
-        '<input type="text" id="inviteInput" aria-label="邀請碼" style="width:100%" placeholder="邀請碼（8 碼，請向區長索取）" maxlength="8">' +
+        '<input type="text" id="inviteInput" aria-label="邀請碼" style="width:100%" placeholder="邀請碼（8 碼，請向區長索取）" maxlength="8" value="' + esc(Store.getSettings().inviteCode || '') + '">' +
         '<div id="pwClaimBox" style="display:none;margin-top:8px;padding:10px;border:1px solid var(--accent,#7a3b1e);border-radius:8px">' +
         '<p style="margin:0 0 6px;font-size:14px"><strong>此名稱對應的帳號已設定密碼</strong><br><span class="muted" style="font-size:13px">若您在其他裝置使用過同一帳號，請輸入當初設定的密碼，即可還原雲端進度並在多裝置共用</span></p>' +
         '<input type="password" id="claimPwInput" aria-label="登入密碼" style="width:100%" placeholder="登入密碼（至少 6 個字）">' +
@@ -1643,7 +1643,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.054（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.055（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';
@@ -1836,6 +1836,36 @@ document.getElementById('installBtn').addEventListener('click', async () => {
 });
 
 // ---------- 啟動 ----------
+// 邀請連結參數：?endpoint=<Apps Script URL>&group=<邀請碼>
+// 接手單位組員掃 QR/點連結即完成後端與小組設定，零手動輸入。
+// 安全：endpoint 只接受 https 的 script.google.com／script.googleusercontent.com，
+// 避免惡意連結把進度資料導向攻擊者伺服器。
+(function applyInviteParams() {
+  const q = new URLSearchParams(location.search);
+  let consumed = false;
+  const ep = q.get('endpoint');
+  if (ep) {
+    try {
+      const u = new URL(ep);
+      if (u.protocol === 'https:' && (u.hostname === 'script.google.com' || u.hostname === 'script.googleusercontent.com')) {
+        Store.setSettings({ endpoint: ep });
+        consumed = true;
+      }
+    } catch (ignored) {}
+  }
+  const g = q.get('group');
+  if (g && /^[A-Za-z0-9]{8}$/.test(g.trim())) {
+    Store.setSettings({ inviteCode: g.trim().toUpperCase() });
+    consumed = true;
+  }
+  if (consumed) {
+    // 參數已寫入本機設定，從網址移除避免重複套用或外洩於分享截圖（保留 dev 等其他參數）
+    q.delete('endpoint');
+    q.delete('group');
+    const rest = q.toString();
+    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+  }
+})();
 applyTheme();
 applyBibleFontSize();
 window.addEventListener('hashchange', route);

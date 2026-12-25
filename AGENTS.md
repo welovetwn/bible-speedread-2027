@@ -151,3 +151,9 @@
 - `joinGroup`/`reconcileSameDisplayName_`：既有同名成員已有 loginId 且與加入者不同時跳過 legacy 搬移；guest（無 loginId）不受密碼閘門影響。
 - 前端 `memberLabel(m)` 渲染 `顯示名 (@loginId)`；登入頁為帳號 ID＋密碼，含建立帳號表單與 guest 備份提示。
 - 測試：`node tools/test-auth-regime.cjs`（48 項）、`test-accounts-matrix.cjs`、`test-join-leave-matrix.cjs` 皆須全過；修改後端需重新部署 Apps Script `/exec`。
+
+## 系統交接 handover（2026-12-25 新增，詳見 HANDOVER.md）
+
+- 邀請連結格式：`?endpoint=<URL編碼的exec網址>&group=<8碼邀請碼>`；開啟即寫入裝置設定並從網址列移除參數；endpoint 僅接受 https 的 script.google.com / script.googleusercontent.com（防惡意連結劫持後端），此白名單不得放寬
+- 模板複製路徑：容器綁定 Apps Script 隨試算表副本一起走（已實測）；「部署為網路應用程式」是 Google 硬性人工步驟，不可自動化，文件須保留圖文授權導引
+- 模板複製連結與維護責任（Code.gs 改版須同步貼回模板）記錄於 HANDOVER.md 附錄 C
