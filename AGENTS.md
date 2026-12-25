@@ -165,3 +165,9 @@
 - 前端沒有一般使用者建組 UI——小組只能由 SuperAdmin 在管理專區建立；HANDOVER.md 流程依此為準，不得寫出不存在的「小組頁建立小組」路徑。
 - 模板試算表維護：`Code.gs` 每次改版須同步貼回模板（步驟見 HANDOVER.md 附錄 C）；可用本地一次性伺服器＋Monaco `setValue`＋Ctrl+S 自動化代勞（已驗證）。
 - 後端測試：`tools/test-auth-regime.cjs` 62 項（含 adminCreateGroup 7 項）須全過。
+
+## 連續完成天數語意（2026-12-25 修正）
+
+- `stats.js` streak：今天未完成（未回報**或**回報未完成）不算中斷——今天還沒結束，從前一個計劃日起往回數；昨天（含）以前未回報/未完成才算中斷。使用者已確認此語意（含「今天回報未完成不提前歸零」的裁決）。
+- 注意此語意與 Android 原版 `PersonalStatsCalculator.calculateStreak` 不同（Android 版仍有今天未回報即歸零的 bug）；web 版不再與其對齊。
+- 測試：`%TEMP%/test-streak.cjs` 7 項須全過。

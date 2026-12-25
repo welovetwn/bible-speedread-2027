@@ -15,6 +15,10 @@ const Stats = {
     const dates = entries.map(e => e.planDate).sort();
     let cursor = null;
     for (const d of dates) if (d <= todayStr) cursor = d;
+    // 今天未完成（未回報或回報未完成）不算中斷——今天還沒結束，從前一個計劃日起往回數
+    if (cursor === todayStr && progress[cursor] !== 'done') {
+      cursor = dates.filter(d => d < cursor).pop() || null;
+    }
     let streak = 0;
     while (cursor && progress[cursor] === 'done') {
       streak++;
