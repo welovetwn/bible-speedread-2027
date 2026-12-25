@@ -171,3 +171,9 @@
 - `stats.js` streak：今天未完成（未回報**或**回報未完成）不算中斷——今天還沒結束，從前一個計劃日起往回數；昨天（含）以前未回報/未完成才算中斷。使用者已確認此語意（含「今天回報未完成不提前歸零」的裁決）。
 - 注意此語意與 Android 原版 `PersonalStatsCalculator.calculateStreak` 不同（Android 版仍有今天未回報即歸零的 bug）；web 版不再與其對齊。
 - 測試：`%TEMP%/test-streak.cjs` 7 項須全過。
+
+## 品牌標題依計劃年度（2026-12-25 新增）
+
+- 品牌列中文/英文與 document.title 由 `applyBrand()` 動態產生：`plan.year + ' ' + plan.name`（year 缺漏 fallback startDate 前 4 碼）；**不得再寫死年份**——計劃可為任何年度。
+- 套用時機：app 啟動、選擇計劃後；未選計劃或離線失敗時維持 index.html 預設。
+- manifest.webmanifest 為靜態檔無法動態化，仍寫 2027；若要通用化需改用無年份名稱（使用者尚未裁決）。

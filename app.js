@@ -1687,7 +1687,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.057（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.058（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';
@@ -1826,6 +1826,7 @@ const Views = {
     view.querySelectorAll('[data-plan]').forEach(btn => {
       btn.addEventListener('click', () => {
         Store.setSettings({ planId: btn.dataset.plan, onboardingDone: true });
+        applyBrand();
         toast('已選擇計劃');
         location.hash = '#/today';
       });
@@ -1916,6 +1917,25 @@ window.addEventListener('hashchange', route);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+// ---------- 品牌標題依讀經計劃年度 ----------
+// 計劃可為任何年度（2026/2027/2028…），標題不得寫死年份；以 plan.year + plan.name 為準
+async function applyBrand() {
+  const zhEl = document.querySelector('.brand-zh');
+  if (!zhEl) return;
+  const planId = Store.getSettings().planId;
+  if (!planId) return; // 未選計劃前維持 index.html 預設
+  try {
+    const plan = await Data.loadPlan(planId);
+    const year = plan.year || String(plan.startDate || '').substring(0, 4);
+    const zh = (year ? year + ' ' : '') + plan.name;
+    zhEl.textContent = zh;
+    const enEl = document.querySelector('.brand-en');
+    if (enEl && year) enEl.textContent = 'Bible Reading ' + year;
+    document.title = zh;
+  } catch (e) { /* 離線或載入失敗時維持預設標題 */ }
+}
+
 // 背景預熱後端：冷啟動與使用者瀏覽時間重疊，登入/同步時通常已熱
 if (typeof Gateway !== 'undefined' && Gateway.warmup) Gateway.warmup();
+applyBrand();
 route();
