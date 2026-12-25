@@ -1404,10 +1404,18 @@ const Views = {
       html += '</div>';
     }
 
-    // 3.5 新增小組（SuperAdmin 代建空小組，管理員不成為成員）
-    html += '<div class="box"><h2>新增小組</h2>' +
-      '<p class="muted" style="font-size:13px">建立空小組並取得邀請連結，發給小組長或組員即可加入；你不會成為該小組成員。</p>' +
-      '<div class="row"><input type="text" id="newGroupName" aria-label="新小組名稱" style="flex:1" maxlength="30" placeholder="小組名稱（最多 30 字）">' +
+    // 3.5 小組邀請管理：檢視現有小組邀請碼/連結 + 新增小組（SuperAdmin 代建，管理員不成為成員）
+    html += '<div class="box"><h2>小組邀請</h2>' +
+      '<p class="muted" style="font-size:13px">選取現有小組可複製邀請碼或完整邀請連結；或在下方建立新小組。代建的小組你不會成為成員。</p>' +
+      '<div class="row"><select id="inviteGroupSelect" aria-label="選擇小組" style="flex:1">' +
+      groups.map(g => '<option value="' + esc(g.groupId) + '">' + esc(g.groupName) + '（' + esc(g.groupId) + '）</option>').join('') +
+      '</select></div>' +
+      '<div class="row" style="margin-top:8px">' +
+      '<button class="btn ghost" id="copySelGroupCode">複製邀請碼</button>' +
+      '<button class="btn ghost" id="copySelGroupLink">複製邀請連結</button></div>' +
+      '<div id="selGroupLinkPreview" class="muted" style="font-size:12px;margin-top:6px;word-break:break-all"></div>' +
+      '<hr style="border:none;border-top:1px solid var(--border,#ddd);margin:12px 0">' +
+      '<div class="row"><input type="text" id="newGroupName" aria-label="新小組名稱" style="flex:1" maxlength="30" placeholder="新小組名稱（最多 30 字）">' +
       '<button class="btn" id="createGroupBtn">建立</button></div>' +
       '<div id="createGroupMsg" style="font-size:13px;margin-top:6px"></div></div>';
 
@@ -1460,6 +1468,29 @@ const Views = {
     }
     renderUserList();
 
+    // 小組邀請：邀請連結產生器（endpoint 取自目前設定，格式同 handover 邀請連結）
+    function inviteLinkFor(code) {
+      return location.origin + location.pathname + '?endpoint=' + encodeURIComponent(Gateway.endpoint()) + '&group=' + encodeURIComponent(code);
+    }
+    const selGroup = document.getElementById('inviteGroupSelect');
+    const selPreview = document.getElementById('selGroupLinkPreview');
+    function refreshSelPreview() {
+      if (!selGroup.value) { selPreview.textContent = ''; return; }
+      selPreview.textContent = inviteLinkFor(selGroup.value);
+    }
+    if (selGroup) {
+      selGroup.addEventListener('change', refreshSelPreview);
+      refreshSelPreview();
+      document.getElementById('copySelGroupCode').addEventListener('click', () => {
+        if (!selGroup.value) { toast('尚無小組'); return; }
+        navigator.clipboard.writeText(selGroup.value).then(() => toast('已複製邀請碼 ' + selGroup.value), () => toast('複製失敗'));
+      });
+      document.getElementById('copySelGroupLink').addEventListener('click', () => {
+        if (!selGroup.value) { toast('尚無小組'); return; }
+        navigator.clipboard.writeText(inviteLinkFor(selGroup.value)).then(() => toast('已複製邀請連結，直接發給組員即可'), () => toast('複製失敗，請確認瀏覽器剪貼簿權限'));
+      });
+    }
+
     // 新增小組
     document.getElementById('createGroupBtn').addEventListener('click', async () => {
       const nameInput = document.getElementById('newGroupName');
@@ -1471,25 +1502,27 @@ const Views = {
       msg.innerHTML = '<span class="muted">建立中…</span>';
       try {
         const r = await Gateway.adminCreateGroup(id.userKey, name);
-        const ep = Gateway.endpoint();
-        const link = location.origin + location.pathname + '?endpoint=' + encodeURIComponent(ep) + '&group=' + encodeURIComponent(r.groupId);
+        const link = inviteLinkFor(r.groupId);
         msg.innerHTML = '<div style="margin-top:8px;padding:10px;border:1px solid var(--accent,#4a7);border-radius:8px">' +
-          '<div><strong>' + esc(r.groupName) + '</strong> 已建立</div>' +
-          '<div style="margin-top:4px">邀請碼：<strong style="font-size:16px;letter-spacing:1px">' + esc(r.groupId) + '</strong> ' +
-          '<button class="btn ghost" id="copyGroupCode" style="min-height:32px;padding:2px 10px">複製</button></div>' +
+          '<div><strong>' + esc(r.groupName) + '</strong> 已建立，邀請碼 <strong style="font-size:16px;letter-spacing:1px">' + esc(r.groupId) + '</strong>（已加入上方選擇器）</div>' +
           '<div style="margin-top:6px;font-size:12px;word-break:break-all" class="muted">' + esc(link) + '</div>' +
           '<button class="btn" id="copyGroupLink" style="margin-top:6px">複製完整邀請連結</button></div>';
-        document.getElementById('copyGroupCode').addEventListener('click', () => {
-          navigator.clipboard.writeText(r.groupId).then(() => toast('已複製邀請碼'), () => toast('複製失敗'));
-        });
         document.getElementById('copyGroupLink').addEventListener('click', () => {
           navigator.clipboard.writeText(link).then(() => toast('已複製邀請連結，直接發給組員即可'), () => toast('複製失敗，請確認瀏覽器剪貼簿權限'));
         });
         nameInput.value = '';
-        // 即時插入本地統計資料，免去整頁重載 round trip
+        // 即時插入本地統計資料與選擇器，免去整頁重載 round trip
         const zeroEntry = { groupId: r.groupId, groupName: r.groupName, memberCount: 0, sharingMembers: 0, notShared: 0, totalCompleted: 0, monthlyCompleted: {}, daily: [], activeMembers7d: 0, lastActive: 0, members: [] };
         if (groupStats) { groupStats.push(zeroEntry); renderGroupStatsList(); }
         groups.push({ groupId: r.groupId, groupName: r.groupName, memberCount: 0 });
+        if (selGroup) {
+          const opt = document.createElement('option');
+          opt.value = r.groupId;
+          opt.textContent = r.groupName + '（' + r.groupId + '）';
+          selGroup.appendChild(opt);
+          selGroup.value = r.groupId;
+          refreshSelPreview();
+        }
       } catch (e) {
         msg.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
       } finally {
@@ -1687,7 +1720,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.058（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.059（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';

@@ -161,7 +161,8 @@
 ## 管理專區新增小組（2026-12-25 新增）
 
 - 後端 `adminCreateGroup`：`requireAdmin_` 把關，只建 Groups 列，**管理員不成為成員**（使用者裁決：批量開組不污染管理員進度）；名稱上限 30 字。
-- 前端管理專區「新增小組」區塊：成功後顯示邀請碼＋完整邀請連結（endpoint 自動 URL 編碼，連結格式同 handover 邀請連結），均附複製鈕；新小組即時插入本地統計列表，不做整頁重載。
+- 前端管理專區「小組邀請」區塊（原「新增小組」）：上半下拉選擇器列出全部小組 `名稱（邀請碼）`＋即時預覽連結＋複製邀請碼/連結鈕；下半建立新小組，成功後即時加入選擇器並自動選中，不做整頁重載。
+- 邀請連結統一由 `inviteLinkFor(code)` 產生（endpoint 取自 Gateway.endpoint()，格式同 handover 邀請連結）；他處需要邀請連結時必須複用此格式。
 - 前端沒有一般使用者建組 UI——小組只能由 SuperAdmin 在管理專區建立；HANDOVER.md 流程依此為準，不得寫出不存在的「小組頁建立小組」路徑。
 - 模板試算表維護：`Code.gs` 每次改版須同步貼回模板（步驟見 HANDOVER.md 附錄 C）；可用本地一次性伺服器＋Monaco `setValue`＋Ctrl+S 自動化代勞（已驗證）。
 - 後端測試：`tools/test-auth-regime.cjs` 62 項（含 adminCreateGroup 7 項）須全過。
