@@ -4,7 +4,7 @@
   --accent: #7a3b1e; --accent-fg: #ffffff; --hl: #fff1c2; --chip: #f3ece3;
   --sel: #dcdcdc; --fs: 19px;
   --tabbar-h: 56px;
-  --player-h: 62px;
+  --player-h: 41px;
 }
 :root[data-theme="purple"] {
   --bg: #f7f4fc; --fg: #2a2433; --muted: #6f6580; --card: #ffffff; --line: #e2dcef;
@@ -272,6 +272,27 @@ input[type=text], input[type=password], input[type=search], input[type=url], inp
 }
 .msg-mode button { font-size: 13px; padding: 5px 10px; }
 .msg-help { font-size: 12px; line-height: 1.45; margin-top: 7px; }
+
+/* 心得共筆編輯器固定於底部（不受捲動影響），與播放器同層但錯開 */
+.msg-composer {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  width: calc(100% - 16px); max-width: 728px;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  z-index: 19; margin: 0;
+  border-radius: 12px 12px 0 0;
+  max-height: 46vh; overflow-y: auto;
+  box-shadow: 0 -2px 10px rgba(0,0,0,.12);
+}
+body.playing .msg-composer {
+  bottom: calc(var(--tabbar-h) + var(--player-h) + env(safe-area-inset-bottom));
+}
+/* 編輯器固定後頁面底部留白，避免最後訊息被遮住（高度由 JS 實測寫入 --composer-h） */
+body.composing {
+  padding-bottom: calc(var(--tabbar-h) + var(--composer-h, 260px) + env(safe-area-inset-bottom));
+}
+body.composing.playing {
+  padding-bottom: calc(var(--tabbar-h) + var(--player-h) + var(--composer-h, 260px) + env(safe-area-inset-bottom));
+}
 
 /* 圓環動畫與圖例圓點 */
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }

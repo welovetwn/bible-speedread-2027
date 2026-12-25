@@ -867,6 +867,14 @@ const Views = {
       }
     }
 
+    // 實測編輯器高度寫入 --composer-h，讓 body 留白精準（高度隨預覽/工具列切換改變）
+    const composerBox = view.querySelector('.msg-composer');
+    if (composerBox) {
+      const setComposerH = () => document.documentElement.style.setProperty('--composer-h', composerBox.offsetHeight + 'px');
+      setComposerH();
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(setComposerH).observe(composerBox);
+    }
+
     const input = document.getElementById('msgInput');
     const counter = document.getElementById('msgCount');
     const toolbar = document.getElementById('msgToolbar');
@@ -1792,6 +1800,8 @@ async function route() {
   document.querySelectorAll('.tabbar a').forEach(a => {
     a.classList.toggle('on', a.dataset.tab === name);
   });
+  // 固定式編輯器只存在於心得共筆頁；離開時必須清除 body 留白 class
+  document.body.classList.toggle('composing', name === 'messages');
   try {
     await fn();
   } catch (e) {
