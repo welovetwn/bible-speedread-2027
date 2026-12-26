@@ -201,3 +201,9 @@
 ## 非同步按鈕防連點（2026-12-25 新增）
 
 - 觸發後端請求的按鈕（加入小組、重新整理、送出留言、登入/註冊等）按下後必須立即 disable，Promise 完成後於 finally 恢復；新增此類按鈕時比照辦理，不得允許連點重複送請求。
+
+## 後端 Code.gs 納管副本（2026-12-26 新增）
+
+- `tools/apps-script/Code.gs` 是後端（`D:\Try\1221\bible-reading-plan`）的**納管副本**；正式來源仍在 backend repo，修改後端一律在 1221 進行。
+- 後端矩陣測試（test-auth-regime／test-accounts-matrix／test-join-leave-matrix）改讀此副本（`__dirname + '/apps-script/Code.gs'`），不再依賴 1221 絕對路徑——測試結果與本 repo 版本鎖定、可重現。
+- **同步程序**：1221 的 Code.gs 修改並部署後，複製覆寫本副本，並重跑三個矩陣測試；副本落後會導致測試測的是舊行為。
