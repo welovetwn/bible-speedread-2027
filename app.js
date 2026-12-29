@@ -1009,7 +1009,7 @@ const Views = {
             '<div class="msg-col">' +
             (m.mine ? '' : '<div class="msg-name">' + esc(m.displayName) + '</div>') +
             '<div class="msg-bubble"><div class="msg-body">' + bodyHtml + '</div>' +
-            '<div class="msg-time">' + time + edited + '</div>' + controls +
+            '<div class="msg-time">' + time + edited + (controls ? ' ' + controls : '') + '</div></div>' +
             '</div></div>' +
             '</div></div>';
         }).join('');
