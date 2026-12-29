@@ -1160,14 +1160,57 @@ const Views = {
       target.disabled = true;
       try {
         if (target.classList.contains('msg-edit')) {
+          // 頁內編輯框：支援多行換行，避免 prompt() 單行限制
+          const bubble = target.closest('.msg-bubble');
+          const bodyEl = bubble && bubble.querySelector('.msg-body');
+          if (!bodyEl || bodyEl.querySelector('.msg-edit-box')) { target.disabled = false; return; }
           const originalText = messageBodies[messageId] || '';
-          const newText = prompt('編輯留言（限 500 字）：', originalText);
-          if (newText === null) return;
-          const trimmed = newText.trim();
-          if (!trimmed) { toast('留言內容不能空白'); return; }
-          if (trimmed.length > 500) { toast('留言最多 500 字'); return; }
-          await Gateway.editMessage(id.groupId, userKey, messageId, trimmed);
-          toast('已修改');
+          bodyEl.innerHTML = '';
+          const ta = document.createElement('textarea');
+          ta.className = 'msg-edit-box';
+          ta.value = originalText;
+          ta.setAttribute('aria-label', '編輯留言內容');
+          const actions = document.createElement('div');
+          actions.className = 'msg-edit-actions';
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'msg-edit-save';
+          saveBtn.textContent = '儲存';
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'msg-edit-cancel';
+          cancelBtn.textContent = '取消';
+          actions.appendChild(saveBtn);
+          actions.appendChild(cancelBtn);
+          bodyEl.appendChild(ta);
+          bodyEl.appendChild(actions);
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+          const finish = async (save) => {
+            const trimmed = ta.value.trim();
+            if (!save) { await loadMessages(); return; }
+            if (!trimmed) { toast('留言內容不能空白'); return; }
+            if (trimmed.length > 500) { toast('留言最多 500 字'); return; }
+            saveBtn.disabled = true;
+            cancelBtn.disabled = true;
+            try {
+              await Gateway.editMessage(id.groupId, userKey, messageId, trimmed);
+              toast('已修改');
+              await loadMessages();
+            } catch (err) {
+              toast('修改失敗：' + err.message);
+              saveBtn.disabled = false;
+              cancelBtn.disabled = false;
+            }
+          };
+          saveBtn.addEventListener('click', () => finish(true));
+          cancelBtn.addEventListener('click', () => finish(false));
+          ta.addEventListener('keydown', ev => {
+            if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); finish(true); }
+            if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
+          });
+          target.disabled = false;
+          return;
         } else {
           if (!confirm('確定刪除這則留言？')) return;
           await Gateway.deleteMessage(id.groupId, userKey, messageId);
@@ -1961,7 +2004,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.066（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.067（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';
