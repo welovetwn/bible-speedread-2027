@@ -958,7 +958,7 @@ const Views = {
       '・顯示最新 100 則。留言儲存在教會 Google 試算表，小組成員與試算表管理員可看見；請勿輸入私密敏感資料。</p>' +
       '<div id="msgList"><div class="box muted">載入中…</div></div>' +
       '<div class="box msg-composer">' +
-      '<div class="msg-toolbar" id="msgToolbar" role="toolbar" aria-label="留言格式工具">' +
+      '<div class="msg-toolbar" id="msgToolbar" role="toolbar" aria-label="留言格式工具" hidden>' +
       '<button type="button" data-md="bold" title="粗體" aria-label="粗體"><strong>B</strong></button>' +
       '<button type="button" data-md="italic" title="斜體" aria-label="斜體"><em>I</em></button>' +
       '<button type="button" data-md="strike" title="刪除線" aria-label="刪除線"><s>S</s></button>' +
@@ -967,16 +967,22 @@ const Views = {
       '<button type="button" data-md="list" title="項目清單" aria-label="項目清單">清單</button>' +
       '<button type="button" data-md="quote" title="引用" aria-label="引用">引用</button>' +
       '</div>' +
-      '<textarea id="msgInput" class="msg-input" rows="4" aria-label="寫給小組的訊息" placeholder="寫給小組的訊息，支援 Markdown 格式"></textarea>' +
       '<div id="msgPreview" class="msg-preview msg-body" hidden></div>' +
-      '<div class="row" style="justify-content:space-between;margin-top:8px">' +
-      '<span class="seg msg-mode"><button type="button" id="msgEditMode" class="on">編輯</button><button type="button" id="msgPreviewMode">預覽</button></span>' +
-      '<span class="row" style="gap:10px"><span class="muted" id="msgCount" style="font-size:13px">0/500</span><button class="btn" id="msgSend">送出</button></span>' +
+      '<div class="row" style="align-items:center;gap:8px">' +
+      '<button type="button" id="msgToggleTools" class="ghost" style="font-size:13px;padding:6px 10px;flex-shrink:0" title="顯示格式工具">格式</button>' +
+      '<textarea id="msgInput" class="msg-input" rows="1" aria-label="寫給小組的訊息" placeholder="寫給小組的訊息…"></textarea>' +
+      '<span class="row" style="gap:8px;align-items:center;flex-shrink:0">' +
+      '<span class="msg-mode seg" style="display:none"><button type="button" id="msgEditMode" class="on">編輯</button><button type="button" id="msgPreviewMode">預覽</button></span>' +
+      '<span class="muted" id="msgCount" style="font-size:12px">0/500</span><button class="btn" id="msgSend">送出</button>' +
+      '</span>' +
       '</div>' +
-      '<div class="muted msg-help">支援 **粗體**、*斜體*、~~刪除線~~、`程式碼`、連結、清單、引用；Ctrl/Cmd+Enter 送出。</div>' +
+      '<div class="muted msg-help" style="display:none">支援 **粗體**、*斜體*、~~刪除線~~、`程式碼`、連結、清單、引用；Ctrl/Cmd+Enter 送出。</div>' +
       '</div>';
 
     const userKey = Store.ensureUserKey();
+
+    // 原始留言內容（含 Markdown 語法），編輯時以此為初始值，避免從渲染後的 HTML 反推而遺失格式
+    let messageBodies = {};
 
     async function loadMessages() {
       const list = document.getElementById('msgList');
@@ -984,18 +990,27 @@ const Views = {
         const r = await Gateway.listMessages(id.groupId, userKey);
         if (!document.getElementById('msgList')) return;
         if (!r.messages || r.messages.length === 0) {
+          messageBodies = {};
           list.innerHTML = '<div class="box muted" style="text-align:center">還沒有留言。寫一句鼓勵，開始今天的彼此陪伴。</div>';
           return;
         }
         // 後端為新→舊；聊天版面改為舊→新（最新訊息在底部）
+        messageBodies = {};
+        r.messages.forEach(m => { messageBodies[m.messageId] = m.body; });
         list.innerHTML = r.messages.slice().reverse().map(m => {
           const time = new Date(m.createdAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const edited = Number(m.updatedAt) > Number(m.createdAt) ? ' <span class="msg-edited">（已編輯）</span>' : '';
           const bodyHtml = typeof MarkdownMini !== 'undefined' ? MarkdownMini.render(m.body) : esc(m.body);
+          const controls = m.mine
+            ? '<button type="button" class="msg-edit" data-msg-id="' + esc(m.messageId) + '" aria-label="編輯留言">編輯</button>' +
+              '<button type="button" class="msg-delete" data-msg-id="' + esc(m.messageId) + '" aria-label="刪除留言">刪除</button>'
+            : '';
           return '<div class="msg' + (m.mine ? ' mine' : '') + '">' +
             '<div class="msg-col">' +
             (m.mine ? '' : '<div class="msg-name">' + esc(m.displayName) + '</div>') +
             '<div class="msg-bubble"><div class="msg-body">' + bodyHtml + '</div>' +
-            '<div class="msg-time">' + time + '</div></div>' +
+            '<div class="msg-time">' + time + edited + '</div>' + controls +
+            '</div></div>' +
             '</div></div>';
         }).join('');
         // 新訊息在底部：載入後捲到最新（通訊軟體慣例）
@@ -1097,12 +1112,29 @@ const Views = {
     }
 
     input.addEventListener('input', refreshComposer);
+    // 自動高度：依內容動態調整 textarea 高度（最小 40px，最大 120px）
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(Math.max(input.scrollHeight, 40), 120) + 'px';
+    });
     toolbar.querySelectorAll('[data-md]').forEach(btn => {
       btn.addEventListener('mousedown', e => e.preventDefault());
       btn.addEventListener('click', () => applyMarkdown(btn.dataset.md));
     });
     editMode.addEventListener('click', () => setMode('edit'));
     previewMode.addEventListener('click', () => setMode('preview'));
+    // 格式工具列切換
+    const toggleToolsBtn = document.getElementById('msgToggleTools');
+    const modeSeg = document.querySelector('.msg-mode');
+    const helpText = document.querySelector('.msg-help');
+    toggleToolsBtn.addEventListener('click', () => {
+      const wasHidden = toolbar.hidden;
+      toolbar.hidden = !wasHidden;
+      modeSeg.style.display = wasHidden ? 'inline-flex' : 'none';
+      helpText.style.display = wasHidden ? 'block' : 'none';
+      toggleToolsBtn.textContent = wasHidden ? '隱藏格式' : '格式';
+      if (wasHidden) setMode('edit');
+    });
     input.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
@@ -1116,6 +1148,39 @@ const Views = {
       btn.disabled = true;
       Promise.resolve(loadMessages()).finally(() => { btn.disabled = false; });
     });
+
+    // 留言編輯／刪除（事件委派在 #msgList 上，重新載入後仍有效）
+    const msgList = document.getElementById('msgList');
+    msgList.addEventListener('click', async (e) => {
+      const target = e.target.closest('.msg-edit, .msg-delete');
+      if (!target || target.disabled) return;
+      e.preventDefault();
+      const messageId = target.dataset.msgId;
+      if (!messageId) return;
+      target.disabled = true;
+      try {
+        if (target.classList.contains('msg-edit')) {
+          const originalText = messageBodies[messageId] || '';
+          const newText = prompt('編輯留言（限 500 字）：', originalText);
+          if (newText === null) return;
+          const trimmed = newText.trim();
+          if (!trimmed) { toast('留言內容不能空白'); return; }
+          if (trimmed.length > 500) { toast('留言最多 500 字'); return; }
+          await Gateway.editMessage(id.groupId, userKey, messageId, trimmed);
+          toast('已修改');
+        } else {
+          if (!confirm('確定刪除這則留言？')) return;
+          await Gateway.deleteMessage(id.groupId, userKey, messageId);
+          toast('已刪除');
+        }
+        await loadMessages();
+      } catch (err) {
+        toast((target.classList.contains('msg-edit') ? '修改' : '刪除') + '失敗：' + err.message);
+      } finally {
+        target.disabled = false;
+      }
+    });
+
     sendBtn.addEventListener('click', async () => {
       const body = input.value.trim();
       if (!body) { toast('留言內容不能空白'); return; }
@@ -1896,7 +1961,7 @@ const Views = {
       const devPocEnabled = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
         new URLSearchParams(location.search).get('dev') === '1';
       html += '<div class="box"><h2>關於</h2><p class="muted" style="font-size:13px">' +
-        'Web 版 v0.065（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
+        'Web 版 v0.066（移植自 Android v1.10.0）<br>經文：1919 繁體和合本（public domain）<br>' +
         '音訊：遠東福音會官方串流' +
         (devPocEnabled ? '<br><a href="cors-poc.html">CORS POC 測試頁</a>' : '') +
         '</p></div>';

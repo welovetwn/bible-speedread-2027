@@ -116,6 +116,12 @@ const Gateway = {
   postMessage(groupId, userKey, displayName, body) {
     return Gateway.call('postMessage', { groupId, userKey, displayName, body });
   },
+  editMessage(groupId, userKey, messageId, body) {
+    return Gateway.call('editMessage', { groupId, userKey, messageId, body });
+  },
+  deleteMessage(groupId, userKey, messageId) {
+    return Gateway.call('deleteMessage', { groupId, userKey, messageId });
+  },
   listMessages(groupId, userKey) {
     return Gateway.call('listMessages', { groupId, userKey });
   },
