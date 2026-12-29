@@ -97,6 +97,13 @@
 - 後端矩陣：node tools/test-join-leave-matrix.cjs（25 項）
 - 前端三分支已於瀏覽器驗證
 
+## 效能測試資料產生器（2026-12-29 新增）
+
+- `Code.gs` 的 `seedPerformanceTestData2026()` 僅供 Apps Script 編輯器手動執行：先整份試算表備份，再保留所有 Groups 與老林（loginId `0902207630`）資料，其餘重建為 50 位測試者（loginId `seed001`–`seed050`，displayName `測試者001`–`050`）。
+- 測試帳號統一密碼 `test2026`（`SEED_TEST_PASSWORD`）；早期版本寫入 placeholder hash 導致無法登入，已修正 generator 並提供 `repairSeedTestPasswords2026()` 可只修密碼不重建資料。
+- 測試進度必須使用前端實際計畫 ID `test_annual_2026`（由 `annual_2027` 動態產生的 2026 測試計畫），不是 `annual_2026`；否則 sync 會拉回記錄但目前計畫頁看不到。
+- 注意：本檔是 backend repo 的納管副本，seed 函式的正式來源同步程序比照上方「後端 Code.gs 納管副本」規則。
+
 ## CORS POC 開發限制（2026-12-22 新增）
 
 - 設定頁只在 `localhost`、`127.0.0.1` 或 URL 帶 `?dev=1` 時顯示 `cors-poc.html` 連結；正式 GitHub Pages 不輸出此入口。

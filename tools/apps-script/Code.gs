@@ -182,6 +182,10 @@ function handleAction_(payload) {
       return myProgress_(payload);
     case 'postMessage':
       return postMessage_(payload);
+    case 'editMessage':
+      return editMessage_(payload);
+    case 'deleteMessage':
+      return deleteMessage_(payload);
     case 'listMessages':
       return listMessages_(payload);
     case 'groupStats':
@@ -596,6 +600,35 @@ function postMessage_(payload) {
   return { message: message };
 }
 
+function editMessage_(payload) {
+  const groupId = requireGroupId_(payload);
+  const userKey = requireString_(payload.userKey, 'userKey');
+  const messageId = requireString_(payload.messageId, 'messageId');
+  const body = normalizeMessageBody_(payload.body);
+  const found = findRow_(SHEET_MESSAGES, function (row) {
+    return row[0] === groupId && row[1] === messageId && row[2] === userKey;
+  });
+  if (!found) throw new Error('找不到此留言或無權限修改');
+  const sheet = sheet_(SHEET_MESSAGES);
+  // 同毫秒內連續編輯時仍須讓 updatedAt 遞增，否則「已編輯」標記與排序無法判斷
+  const updatedAt = Date.now() > Number(found.row[5]) ? Date.now() : Number(found.row[5]) + 1;
+  sheet.getRange(found.rowNumber, 5).setValue(body);
+  sheet.getRange(found.rowNumber, 6).setValue(updatedAt);
+  return { message: { messageId: messageId, body: body, updatedAt: updatedAt } };
+}
+
+function deleteMessage_(payload) {
+  const groupId = requireGroupId_(payload);
+  const userKey = requireString_(payload.userKey, 'userKey');
+  const messageId = requireString_(payload.messageId, 'messageId');
+  const found = findRow_(SHEET_MESSAGES, function (row) {
+    return row[0] === groupId && row[1] === messageId && row[2] === userKey;
+  });
+  if (!found) throw new Error('找不到此留言或無權限刪除');
+  sheet_(SHEET_MESSAGES).deleteRow(found.rowNumber);
+  return { deleted: true };
+}
+
 function listMessages_(payload) {
   const groupId = requireGroupId_(payload);
   const userKey = requireString_(payload.userKey, 'userKey');
@@ -612,6 +645,7 @@ function listMessages_(payload) {
       displayName: String(row[3]),
       body: String(row[4]),
       createdAt: Number(row[5]) || 0,
+      updatedAt: Number(row[5]) || 0,
       mine: row[2] === userKey,
     };
   });
@@ -1828,4 +1862,274 @@ function adminCreateGroup_(payload) {
   const groupId = Utilities.getUuid().replace(/-/g, '').substring(0, 8).toUpperCase();
   sheet_(SHEET_GROUPS).appendRow([groupId, groupName, userKey, Date.now()]);
   return { groupId: groupId, groupName: groupName };
+}
+
+/* ---------------- 效能測試資料產生器（手動執行） ----------------
+   僅供 Apps Script 編輯器手動執行，不暴露為網路 API。
+   執行前會先建立整份試算表副本；保留所有 Groups 與老林(0902207630)的資料，
+   其餘成員、帳號、進度與留言會被清除並重建為 2026 年約 50 人的接近真實資料。 */
+
+function seedPerformanceTestData2026() {
+  const startedAt = Date.now();
+  const targetLoginId = '0902207630';
+  const targetDisplayName = '老林';
+  const registeredRows = rows_(SHEET_REGISTERED_USERS);
+  const existingMemberRows = rows_(SHEET_MEMBERS);
+  const groupRows = rows_(SHEET_GROUPS);
+  if (groupRows.length === 0) {
+    throw new Error('找不到任何 Groups；已停止，未清除資料');
+  }
+
+  const preservedUserKeys = {};
+  let preserveMatchMode = '';
+  registeredRows.forEach(function (row) {
+    if (effectiveLoginId_(row) === targetLoginId) {
+      preservedUserKeys[String(row[0])] = true;
+      preserveMatchMode = 'loginId';
+    }
+  });
+  existingMemberRows.forEach(function (row) {
+    if (normalizeLoginId_(row[6]) === targetLoginId) {
+      preservedUserKeys[String(row[1])] = true;
+      preserveMatchMode = 'loginId';
+    }
+  });
+
+  // 若帳號尚未補 loginId，只在全表唯一同名時 fallback，避免誤保留同名者資料。
+  if (Object.keys(preservedUserKeys).length === 0) {
+    registeredRows.forEach(function (row) {
+      if (normalizeDisplayName_(row[1]) === targetDisplayName) preservedUserKeys[String(row[0])] = true;
+    });
+    existingMemberRows.forEach(function (row) {
+      if (normalizeDisplayName_(row[2]) === targetDisplayName) preservedUserKeys[String(row[1])] = true;
+    });
+    preserveMatchMode = 'displayName-fallback';
+  }
+  const preservedKeys = Object.keys(preservedUserKeys);
+  if (preservedKeys.length !== 1) {
+    throw new Error('找不到唯一的 ' + targetDisplayName + '(' + targetLoginId + ')，匹配數=' + preservedKeys.length + '；已停止，未清除資料');
+  }
+  const preservedKey = preservedKeys[0];
+
+  // 先備份整份試算表。備份失敗會直接丟出例外，不會進入清除階段。
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const backupStamp = Utilities.formatDate(new Date(startedAt), 'Asia/Taipei', 'yyyyMMdd-HHmmss');
+  const backupFile = DriveApp.getFileById(ss.getId()).makeCopy('bible-speedread-backup-before-seed-' + backupStamp);
+  const backupId = backupFile.getId();
+  const backupUrl = backupFile.getUrl();
+
+  const preservedMembers = filterRowsByUserKeys_(SHEET_MEMBERS, 1, preservedUserKeys);
+  const preservedRegistered = filterRowsByUserKeys_(SHEET_REGISTERED_USERS, 0, preservedUserKeys);
+  const preservedShared = filterRowsByUserKeys_(SHEET_SHARED_PROGRESS, 1, preservedUserKeys);
+  const preservedMessages = filterRowsByUserKeys_(SHEET_MESSAGES, 2, preservedUserKeys);
+  const preservedPersonal = filterRowsByUserKeys_(SHEET_PERSONAL_PROGRESS, 0, preservedUserKeys);
+
+  const generated = buildSeedPerformanceRows2026_(groupRows);
+  replaceDataRowsBulk_(SHEET_REGISTERED_USERS, preservedRegistered.concat(generated.registered));
+  replaceDataRowsBulk_(SHEET_MEMBERS, preservedMembers.concat(generated.members));
+  replaceDataRowsBulk_(SHEET_PERSONAL_PROGRESS, preservedPersonal.concat(generated.personal));
+  replaceDataRowsBulk_(SHEET_SHARED_PROGRESS, preservedShared.concat(generated.shared));
+  replaceDataRowsBulk_(SHEET_MESSAGES, preservedMessages);
+
+  const summary = {
+    backupId: backupId,
+    backupUrl: backupUrl,
+    preserveMatchMode: preserveMatchMode,
+    preservedUserKey: preservedKey,
+    preservedCounts: {
+      registered: preservedRegistered.length,
+      members: preservedMembers.length,
+      personalProgress: preservedPersonal.length,
+      sharedProgress: preservedShared.length,
+      messages: preservedMessages.length,
+    },
+    generatedCounts: {
+      users: generated.users,
+      registered: generated.registered.length,
+      members: generated.members.length,
+      personalProgress: generated.personal.length,
+      sharedProgress: generated.shared.length,
+      groupsUsed: generated.groupsUsed,
+      sharingUsers: generated.sharingUsers,
+      notSharingUsers: generated.notSharingUsers,
+    },
+    probe: generated.probe,
+    elapsedMs: Date.now() - startedAt,
+  };
+  PropertiesService.getScriptProperties().setProperty('seedPerformanceTestData2026LastRun', JSON.stringify(summary));
+  console.log('seedPerformanceTestData2026 summary:\n' + JSON.stringify(summary, null, 2));
+  return summary;
+}
+
+// 測試帳號統一密碼：全部 seed 用戶共用同一組 salt/hash。
+// hashPassword_ 迭代 1 萬次 digest，全員各算會是 50×1 萬次呼叫，故只算一次。
+var SEED_TEST_PASSWORD = 'test2026';
+var SEED_TEST_SALT = 'seed-salt-shared';
+
+function seedPerformanceUserKey_(index) {
+  const suffix = ('000000000000' + index.toString(16)).slice(-12);
+  return '00000000-0000-4000-8000-' + suffix;
+}
+
+function filterRowsByUserKeys_(sheetName, userKeyColumnIndex, userKeys) {
+  return rows_(sheetName).filter(function (row) {
+    return userKeys[String(row[userKeyColumnIndex])] === true;
+  });
+}
+
+function padRowToWidth_(row, width) {
+  const output = row.slice(0, width);
+  while (output.length < width) output.push('');
+  return output;
+}
+
+// 大批量重建用：新版以一次 deleteRows 清除尾部資料，避免逐列 deleteRow 造成數萬次 API 呼叫。
+function replaceDataRowsBulk_(sheetName, newRows) {
+  const sheet = sheet_(sheetName);
+  const width = sheet.getLastColumn();
+  const currentCount = Math.max(sheet.getLastRow() - 1, 0);
+  const normalizedRows = newRows.map(function (row) { return padRowToWidth_(row, width); });
+  const requiredRows = normalizedRows.length + 1;
+  if (sheet.getMaxRows() < requiredRows) {
+    sheet.insertRowsAfter(sheet.getMaxRows(), requiredRows - sheet.getMaxRows());
+  }
+  if (normalizedRows.length > 0) {
+    sheet.getRange(2, 1, normalizedRows.length, width).setValues(normalizedRows);
+  }
+  if (currentCount > normalizedRows.length) {
+    sheet.deleteRows(normalizedRows.length + 2, currentCount - normalizedRows.length);
+  }
+}
+
+function seedRandom2026_(seed) {
+  let state = seed >>> 0;
+  return function () {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildSeedPerformanceRows2026_(groupRows) {
+  const random = seedRandom2026_(20260101);
+  const planId = 'test_annual_2026';
+  const year = 2026;
+  const userCount = 50;
+  const registered = [];
+  const members = [];
+  const personal = [];
+  const shared = [];
+  let sharingUsers = 0;
+  let notSharingUsers = 0;
+  const seedHash = hashPassword_(SEED_TEST_PASSWORD, SEED_TEST_SALT);
+
+  for (let index = 1; index <= userCount; index++) {
+    const userKey = seedPerformanceUserKey_(index);
+    const displayName = '測試者' + ('000' + index).slice(-3);
+    const loginId = 'seed' + ('000' + index).slice(-3);
+    const groupId = String(groupRows[(index - 1) % groupRows.length][0]);
+    const sharing = index % 9 !== 0; // 約一成關閉分享，供統計驗證未分享口徑
+    if (sharing) sharingUsers += 1; else notSharingUsers += 1;
+    const joinedAt = Date.UTC(year, 0, 1, 0, 0, 0) + index * 60000;
+    const registeredAt = joinedAt;
+
+    registered.push([userKey, displayName, seedHash, SEED_TEST_SALT, registeredAt, registeredAt, '', loginId]);
+    members.push([groupId, userKey, displayName, sharing, joinedAt, joinedAt, loginId]);
+
+    // 每人 72%–95% 的日期有回報；已回報中 3%–8% 是 NOT_COMPLETED。
+    const completionRate = 0.72 + random() * 0.23;
+    const notCompletedRate = 0.03 + random() * 0.05;
+    for (let month = 1; month <= 12; month++) {
+      const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      for (let day = 1; day <= daysInMonth; day++) {
+        if (random() > completionRate) continue;
+        const status = random() < notCompletedRate ? 'NOT_COMPLETED' : 'COMPLETED';
+        const monthText = ('0' + month).slice(-2);
+        const dayText = ('0' + day).slice(-2);
+        const planDate = year + '-' + monthText + '-' + dayText;
+        const updatedAt = Date.UTC(year, month - 1, day, 12 + Math.floor(random() * 4), Math.floor(random() * 60), Math.floor(random() * 60)) + index;
+        personal.push([userKey, planId, planDate, status, updatedAt]);
+        if (sharing) {
+          shared.push([groupId, userKey, displayName, planId, planDate, status, updatedAt]);
+        }
+      }
+    }
+  }
+
+  return {
+    users: userCount,
+    registered: registered,
+    members: members,
+    personal: personal,
+    shared: shared,
+    groupsUsed: groupRows.length,
+    sharingUsers: sharingUsers,
+    notSharingUsers: notSharingUsers,
+    probe: {
+      groupId: String(groupRows[0][0]),
+      userKey: seedPerformanceUserKey_(1),
+      loginId: 'seed001',
+      displayName: '測試者001',
+      password: SEED_TEST_PASSWORD,
+    },
+  };
+}
+
+/* ---------------- 測試帳號密碼修復（手動執行） ----------------
+   早期 seed 版本寫入 placeholder hash 導致測試帳號無法登入。
+   此函式只更新 loginId 為 seedNNN 的 RegisteredUsers 列，不動其他資料；
+   若之後重跑 seedPerformanceTestData2026 會自動帶入正確 hash，本函式可省略。 */
+function repairSeedTestPasswords2026() {
+  const hash = hashPassword_(SEED_TEST_PASSWORD, SEED_TEST_SALT);
+  const sheet = sheet_(SHEET_REGISTERED_USERS);
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { updated: 0 };
+  const values = sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).getValues();
+  const targets = [];
+  for (let i = 0; i < values.length; i++) {
+    if (/^seed\d+$/.test(effectiveLoginId_(values[i]))) targets.push(i + 2);
+  }
+  const now = Date.now();
+  targets.forEach(function (rowNumber) {
+    sheet.getRange(rowNumber, 3).setValue(hash);
+    sheet.getRange(rowNumber, 4).setValue(SEED_TEST_SALT);
+    sheet.getRange(rowNumber, 6).setValue(now);
+  });
+  const result = { updated: targets.length, password: SEED_TEST_PASSWORD };
+  console.log('repairSeedTestPasswords2026: ' + JSON.stringify(result));
+  return result;
+}
+
+/* ---------------- 測試資料 planId 修復（手動執行） ----------------
+   早期 seed 使用 planId 'annual_2026'，但前端 2026 測試計畫 ID 為 'test_annual_2026'，
+   導致進度已入雲端卻在進度頁看不到。此函式把 PersonalProgress／SharedProgress
+   的 annual_2026 原地改寫為 test_annual_2026，不動其他欄位與資料。 */
+function repairSeedPlanId2026() {
+  const OLD_ID = 'annual_2026';
+  const NEW_ID = 'test_annual_2026';
+
+  function fixSheet_(sheetName, planIdColIndex) {
+    const sheet = sheet_(sheetName);
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return 0;
+    const width = sheet.getLastColumn();
+    const values = sheet.getRange(2, 1, lastRow - 1, width).getValues();
+    let changed = 0;
+    for (let i = 0; i < values.length; i++) {
+      if (String(values[i][planIdColIndex]) === OLD_ID) {
+        values[i][planIdColIndex] = NEW_ID;
+        changed++;
+      }
+    }
+    if (changed) sheet.getRange(2, 1, values.length, width).setValues(values);
+    return changed;
+  }
+
+  const result = {
+    personalFixed: fixSheet_(SHEET_PERSONAL_PROGRESS, 1),
+    sharedFixed: fixSheet_(SHEET_SHARED_PROGRESS, 3),
+  };
+  console.log('repairSeedPlanId2026: ' + JSON.stringify(result));
+  return result;
 }

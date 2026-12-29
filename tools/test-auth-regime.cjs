@@ -200,5 +200,25 @@ throws('8f. 超過 30 字拒絕', () => adminCreateGroup_({ userKey: 'admK', gro
 joinGroup_({ groupId: cg.groupId, userKey: 'm1', displayName: '組員甲' });
 check('8g. 空小組可用邀請碼加入', sheets['Members'].rows.some(r => r[0] === cg.groupId && r[1] === 'm1'));
 
+// ========== 9. 留言編輯／刪除 ==========
+reset();
+joinGroup_({ groupId: 'G1', userKey: 'u1', displayName: '甲' });
+joinGroup_({ groupId: 'G1', userKey: 'u2', displayName: '乙' });
+postMessage_({ groupId: 'G1', userKey: 'u1', displayName: '甲', body: '**原文**' });
+postMessage_({ groupId: 'G1', userKey: 'u2', displayName: '乙', body: '別人的' });
+const msgId1 = listMessages_({ groupId: 'G1', userKey: 'u1' }).messages.find(m => m.displayName === '甲').messageId;
+const msgId2 = listMessages_({ groupId: 'G1', userKey: 'u1' }).messages.find(m => m.displayName === '乙').messageId;
+check('9a. listMessages 回傳 messageId/updatedAt/mine', msgId1 && msgId2 && typeof listMessages_({ groupId: 'G1', userKey: 'u1' }).messages[0].updatedAt === 'number');
+const edited = editMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId1, body: '*新* 文' });
+check('9b. 本人可編輯且保留 Markdown 原文', edited.message.body === '*新* 文' && listMessages_({ groupId: 'G1', userKey: 'u1' }).messages.find(m => m.messageId === msgId1).body === '*新* 文');
+const beforeEdit = listMessages_({ groupId: 'G1', userKey: 'u1' }).messages.find(m => m.messageId === msgId1);
+check('9c. listMessages 回傳 updatedAt（供已編輯標記）', typeof beforeEdit.updatedAt === 'number' && beforeEdit.updatedAt >= beforeEdit.createdAt, beforeEdit.updatedAt + '/' + beforeEdit.createdAt);
+throws('9d. 他人不可編輯', () => editMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId2, body: 'x' }), '無權限');
+throws('9e. 空白內容拒絕', () => editMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId1, body: '  ' }), 'message');
+deleteMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId1 });
+check('9f. 本人可刪除', !sheets['Messages'].rows.some(r => r[1] === msgId1));
+throws('9g. 他人不可刪除', () => deleteMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId2 }), '無權限');
+throws('9h. 刪除後再編輯失敗', () => editMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId1, body: 'x' }), '無權限');
+
 console.log('\n=== ' + pass + ' passed, ' + fail + ' failed ===');
 process.exit(fail ? 1 : 0);
