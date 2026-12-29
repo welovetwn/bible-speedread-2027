@@ -212,7 +212,11 @@ check('9a. listMessages 回傳 messageId/updatedAt/mine', msgId1 && msgId2 && ty
 const edited = editMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId1, body: '*新* 文' });
 check('9b. 本人可編輯且保留 Markdown 原文', edited.message.body === '*新* 文' && listMessages_({ groupId: 'G1', userKey: 'u1' }).messages.find(m => m.messageId === msgId1).body === '*新* 文');
 const beforeEdit = listMessages_({ groupId: 'G1', userKey: 'u1' }).messages.find(m => m.messageId === msgId1);
-check('9c. listMessages 回傳 updatedAt（供已編輯標記）', typeof beforeEdit.updatedAt === 'number' && beforeEdit.updatedAt >= beforeEdit.createdAt, beforeEdit.updatedAt + '/' + beforeEdit.createdAt);
+check('9c. listMessages 回傳 createdAt/updatedAt 數值', typeof beforeEdit.createdAt === 'number' && typeof beforeEdit.updatedAt === 'number');
+const createdBefore = beforeEdit.createdAt;
+editMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId1, body: '*再改*' });
+const afterEdit = listMessages_({ groupId: 'G1', userKey: 'u1' }).messages.find(m => m.messageId === msgId1);
+check('9c2. createdAt 保留原發表時間且 updatedAt 更新', afterEdit.createdAt === createdBefore && afterEdit.updatedAt > afterEdit.createdAt, afterEdit.createdAt + '/' + afterEdit.updatedAt);
 throws('9d. 他人不可編輯', () => editMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId2, body: 'x' }), '無權限');
 throws('9e. 空白內容拒絕', () => editMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId1, body: '  ' }), 'message');
 deleteMessage_({ groupId: 'G1', userKey: 'u1', messageId: msgId1 });

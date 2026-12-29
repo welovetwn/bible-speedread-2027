@@ -16,7 +16,7 @@ const HEADERS = {
   Groups: ['groupId', 'groupName', 'ownerKey', 'createdAt'],
   Members: ['groupId', 'userKey', 'displayName', 'shareReadingProgress', 'joinedAt', 'shareUpdatedAt', 'loginId'],
   SharedProgress: ['groupId', 'userKey', 'displayName', 'planId', 'planDate', 'status', 'updatedAt'],
-  Messages: ['groupId', 'messageId', 'userKey', 'displayName', 'body', 'createdAt'],
+  Messages: ['groupId', 'messageId', 'userKey', 'displayName', 'body', 'createdAt', 'updatedAt'],
   RegisteredUsers: ['userKey', 'displayName', 'passwordHash', 'salt', 'createdAt', 'updatedAt', 'role', 'loginId'],
   PersonalProgress: ['userKey', 'planId', 'planDate', 'status', 'updatedAt'],
 };
@@ -40,6 +40,11 @@ function setupSheets() {
   const membersSheet = sheet_(SHEET_MEMBERS);
   if (!membersSheet.getRange(1, 7).getValue()) {
     membersSheet.getRange(1, 7).setValue('loginId');
+  }
+  // 遷移：Messages 補 updatedAt 欄（G 欄）；createdAt 永不被編輯覆寫
+  const messagesSheet = sheet_(SHEET_MESSAGES);
+  if (!messagesSheet.getRange(1, 7).getValue()) {
+    messagesSheet.getRange(1, 7).setValue('updatedAt');
   }
   ensureSheet_(ss, SHEET_PERSONAL_PROGRESS, HEADERS.PersonalProgress);
   const sharedProgress = sheet_(SHEET_SHARED_PROGRESS);
@@ -610,10 +615,12 @@ function editMessage_(payload) {
   });
   if (!found) throw new Error('找不到此留言或無權限修改');
   const sheet = sheet_(SHEET_MESSAGES);
-  // 同毫秒內連續編輯時仍須讓 updatedAt 遞增，否則「已編輯」標記與排序無法判斷
-  const updatedAt = Date.now() > Number(found.row[5]) ? Date.now() : Number(found.row[5]) + 1;
+  // createdAt（F 欄）保留原始發表時間；updatedAt 寫入 G 欄供「已編輯」標記
+  // 同毫秒內連續編輯時仍須讓 updatedAt 遞增
+  const base = Number(found.row[5]) || 0;
+  const updatedAt = Date.now() > base ? Date.now() : base + 1;
   sheet.getRange(found.rowNumber, 5).setValue(body);
-  sheet.getRange(found.rowNumber, 6).setValue(updatedAt);
+  sheet.getRange(found.rowNumber, 7).setValue(updatedAt);
   return { message: { messageId: messageId, body: body, updatedAt: updatedAt } };
 }
 
@@ -645,7 +652,8 @@ function listMessages_(payload) {
       displayName: String(row[3]),
       body: String(row[4]),
       createdAt: Number(row[5]) || 0,
-      updatedAt: Number(row[5]) || 0,
+      // updatedAt（G 欄）不存在時視同未編輯，回退 createdAt
+      updatedAt: Number(row[6]) || Number(row[5]) || 0,
       mine: row[2] === userKey,
     };
   });
